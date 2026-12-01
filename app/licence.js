@@ -8,7 +8,7 @@
 // The token signature is checked with the server's PUBLIC key, so a copied or
 // edited token can't unlock it. Pure JS (own SHA-256 + BigInt RSA) so it also
 // works where the browser's crypto API isn't available (plain http on a LAN).
-import * as store from './store.js?v=bcc-web-0.1.4';
+import * as store from './store.js?v=bcc-web-0.1.5';
 
 export const PRODUCT = 'fvp_standards';
 const DEFAULT_BASE_URL = 'https://api.flameviewprogis.com.au';

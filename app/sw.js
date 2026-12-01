@@ -1,7 +1,7 @@
 // Offline support: keep a copy of the app's own files so it opens without the
 // internet (the Standards themselves are in the device's storage, not here).
 // Bump VERSION with every release so devices pick up the new files.
-const VERSION = 'bcc-web-0.1.4';
+const VERSION = 'bcc-web-0.1.5';
 const FILES = ['./', './index.html', './api.js', './store.js', './licence.js', './pdf.min.mjs', './pdf.worker.min.mjs',
   './amendment_notes.json', './sponsors.js', './sponsors.json', './nsw_variations.json', './manifest.webmanifest',
   './icon-180.png', './icon-192.png', './icon-512.png',

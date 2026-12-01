@@ -3,7 +3,9 @@
 // The matching happens here on the device: nothing about what the person looks
 // up is sent anywhere. A click opens the product on bushfireproducts.com.au with
 // utm tags, so clicks are counted in that site's Google Analytics.
-// Who is sponsored, for which topic, is in sponsors.json (see its _about).
+// Who is sponsored, for which topic, is managed in the Bushfire Products admin
+// (portal, BAL Check tab) and read from its public feed; sponsors.json is the
+// fallback if that can't be reached.
 
 const BAL_RANK = { 'LOW': 0, '12.5': 1, '19': 2, '29': 3, '40': 4, 'FZ': 5 };
 const HIDE_DAYS = 30;                       // the x hides that topic this long
@@ -18,11 +20,43 @@ const store = {
   sset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } },
 };
 
+// The products site's public feed (Supabase). The publishable key is public by design:
+// it only allows what the site's row-level security allows anyone to read.
+const FEED_API = 'https://oikvnfcmxptafgkcpxfb.supabase.co/rest/v1/';
+const FEED_KEY = 'sb_publishable_RsMY-WlibxNjByOqRyn6mw_sd2cfv5S';
+
+async function fromProductsSite() {
+  const get = async (q) => {
+    const r = await fetch(FEED_API + q, { headers: { apikey: FEED_KEY }, cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  };
+  const [topics, rows] = await Promise.all([
+    get('balcheck_topics?select=id,name,label_regex,text_regex&order=sort'),
+    get('balcheck_feed?select=*'),
+  ]);
+  const tidy = (brand) => brand.replace(/\s+(pty\.?\s*ltd|limited|ltd|pty)\.?$/i, '');
+  return {
+    topics: topics.map(t => ({ id: t.id, name: t.name, label: t.label_regex, text: t.text_regex })),
+    sponsors: rows.map(r => {
+      const brand = tidy(r.brand || '');
+      let product = r.product || '';
+      if (brand && product.toLowerCase().startsWith(brand.toLowerCase() + ' ')) product = product.slice(brand.length + 1);
+      const bal = (r.bal_ratings || []).reduce((best, b) => rank(b) > rank(best) ? b : best, '');
+      return { id: r.id, topic: r.topic, placement: r.placement, brand, product, line: r.line,
+               bal: String(bal).replace(/^BAL-?/i, ''), url: r.url, start: r.start_date, end: r.end_date };
+    }),
+  };
+}
+
 async function load() {
-  try {
-    const r = await fetch(new URL('./sponsors.json', import.meta.url), { cache: 'no-cache' });
-    if (r.ok) FEED = await r.json();
-  } catch (e) { /* offline: no strip */ }
+  try { FEED = await fromProductsSite(); }
+  catch (e) {
+    try {
+      const r = await fetch(new URL('./sponsors.json', import.meta.url), { cache: 'no-cache' });
+      if (r.ok) FEED = await r.json();
+    } catch (e2) { /* offline: no strip */ }
+  }
   if (window.BAL_render) window.BAL_render();   // draw the strip once the list arrives
 }
 

@@ -260,8 +260,8 @@
 </main>
 
 <script type="module">
-import './api.js?v=bcc-web-0.1.6';
-import './sponsors.js?v=bcc-web-0.1.6';
+import './api.js?v=bcc-web-0.1.7';
+import './sponsors.js?v=bcc-web-0.1.7';
 let DATA = null;
 const S = { ed: null, group: null, cid: null, cmp: null, view: "pages", results: null, query: "" };
 // NSW switch: on = AS 3959 as varied in NSW (PBP 2019 s 7.5.2); off = AS 3959 as written
@@ -363,7 +363,7 @@ function renderGroups() {
   if (!ed.available) return;
   box.appendChild(el("span", "hint", ed.mode === "levels" ? "Pick a level:" : "Pick a BAL:"));
   if (ed.missing) {
-    const w = el("span", "misschip", "\u26a0 Your copy is missing an amendment");
+    const w = el("span", "misschip", "\u26a0 " + (ed.missingLabel || "Your copy is missing an amendment"));
     w.title = ed.missing + " Click to manage your standards."; w.style.order = 99; w.style.marginLeft = "auto";
     w.onclick = () => openSetup(false);
     box.appendChild(w);
@@ -663,7 +663,12 @@ function renderLibrary(eds) {
     const tr = el("tr");
     const c1 = el("td"); c1.appendChild(el("b", "", e.cite)); tr.appendChild(c1);
     const c2 = el("td", e.loaded ? "ok" : "no", e.loaded ? "Added" : "Not added");
-    if (e.loaded) { if (e.note) c2.appendChild(el("span", "small", e.note)); if (e.original) c2.appendChild(el("span", "small", e.original));
+    if (e.loaded && (e.copies || []).length > 1) {
+      // combined from two copies: say which is which
+      c2.firstChild.textContent = "Added (combined from 2 copies)";
+      for (const k of e.copies) c2.appendChild(el("span", "small", (k.partial ? "Used first, part of the Standard: " : "The rest, complete copy: ") + k.name + (k.note ? " (" + k.note.toLowerCase() + ")" : "")));
+    } else if (e.loaded) { if (e.note) c2.appendChild(el("span", "small", e.note)); if (e.original) c2.appendChild(el("span", "small", e.original)); }
+    if (e.loaded) {
                     if (e.missing) c2.appendChild(el("span", "miss", "\u26a0 " + e.missing)); }
     tr.appendChild(c2);
     tr.appendChild(el("td", "", e.help));

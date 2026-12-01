@@ -87,18 +87,31 @@ export function applyNsw(ed, cfg) {
   return n;
 }
 
+// `amendment` is the copy's amendment number, or (for an edition combined from two
+// copies) an object: source id -> that copy's amendment number, so each clause gets
+// the wording that suits the copy it was read from.
 export function applyAmendmentNotes(ed, cfgAll, amendment) {
-  let cfg = ((cfgAll || {}).editions || {})[ed.id] || {};
-  if (Object.keys(cfg).length && amendment != null) {
-    const m = /^A(\d)$/.exec(cfg.badge || '');
-    const k = m ? (amendment >= +m[1] ? 'if_included' : 'if_missing') : 'if_included';
-    cfg = { ...cfg, ...(cfg[k] || {}) };
-  }
-  const marksCfg = cfg.margin_marks;
+  const base = ((cfgAll || {}).editions || {})[ed.id] || {};
+  const made = new Map();
+  const cfgFor = (a) => {
+    if (!made.has(a)) {
+      let cfg = base;
+      if (Object.keys(cfg).length && a != null) {
+        const m = /^A(\d)$/.exec(cfg.badge || '');
+        const k = m ? (a >= +m[1] ? 'if_included' : 'if_missing') : 'if_included';
+        cfg = { ...cfg, ...(cfg[k] || {}) };
+      }
+      made.set(a, cfg);
+    }
+    return made.get(a);
+  };
+  const perSource = amendment && typeof amendment === 'object';
   let n = 0;
   for (const c of Object.values(ed.clauses)) {
     const marks = c._marks || [];
     delete c._marks;
+    const cfg = cfgFor(perSource ? amendment[c.src] : amendment);
+    const marksCfg = cfg.margin_marks;
     if (!Object.keys(cfg).length) continue;
     let text = (cfg.notes || {})[c.num];
     let shown = marks.filter(m => marksCfg && m in marksCfg).map(m => marksCfg[m]);

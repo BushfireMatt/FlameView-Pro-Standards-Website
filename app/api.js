@@ -3,17 +3,17 @@
 // server on Windows; here those requests are answered in the browser:
 // copies and indexes in IndexedDB, clauses found with PDF.js, page images drawn
 // onto canvases. Nothing is uploaded anywhere; only the licence check goes online.
-import * as pdfjs from './pdf.min.mjs?v=bcc-web-0.1.6';
-import { loadSource } from '../engine/pdfsource.js?v=bcc-web-0.1.6';
-import { Source, buildEdition, EDITIONS } from '../engine/build.js?v=bcc-web-0.1.6';
-import { search, diff, summarise } from '../engine/compare.js?v=bcc-web-0.1.6';
-import { detect, editionNote, missingAmendments, applyNsw, applyAmendmentNotes } from '../engine/notes.js?v=bcc-web-0.1.6';
-import * as store from './store.js?v=bcc-web-0.1.6';
-import * as licence from './licence.js?v=bcc-web-0.1.6';
+import * as pdfjs from './pdf.min.mjs?v=bcc-web-0.1.7';
+import { loadSource } from '../engine/pdfsource.js?v=bcc-web-0.1.7';
+import { Source, buildEdition, EDITIONS } from '../engine/build.js?v=bcc-web-0.1.7';
+import { search, diff, summarise } from '../engine/compare.js?v=bcc-web-0.1.7';
+import { detect, editionNote, missingAmendments, applyNsw, applyAmendmentNotes } from '../engine/notes.js?v=bcc-web-0.1.7';
+import * as store from './store.js?v=bcc-web-0.1.7';
+import * as licence from './licence.js?v=bcc-web-0.1.7';
 
-pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs?v=bcc-web-0.1.6', import.meta.url).href;
+pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs?v=bcc-web-0.1.7', import.meta.url).href;
 
-const ENGINE_VERSION = 6;                 // bump to rebuild every saved index
+const ENGINE_VERSION = 7;                 // bump to rebuild every saved index
 const PRODUCT = { name: 'BAL Check & Compare', byo: true, version: '0.1 (web)' };
 const HELP = {
   '2018': 'Buy the PDF from Standards Australia.',
@@ -30,55 +30,100 @@ const DOCS = {};     // edition id -> promise of its PDF.js document, opened whe
 const PDF_URLS = {}; // edition id -> address of the user's copy, for "open page N in the PDF"
 let progress = null; // set by the interface to show "Reading page x of y"
 
+// ── the user's copies ────────────────────────────────────────────────────────
+// Normally one PDF per edition, stored under the edition id ('2018'). An edition
+// can also be COMBINED from two copies: a newer one that holds only some sections
+// (e.g. a licensed extract of Sections 3 and 5-9 with Amendment 2), stored under
+// '2018+', and a complete older one under '2018'. The newer copy's sections are
+// used first; everything it lacks comes from the complete copy. A storage key is
+// also the "source id" the clauses carry (c.src), so page images and "open in the
+// PDF" find the right file by themselves.
+const PART = '+';
+const edOf = (key) => key.endsWith(PART) ? key.slice(0, -1) : key;
+
+async function copiesOf(id) {             // in priority order: newer part-copy first
+  const out = [];
+  for (const key of [id + PART, id]) { const rec = await store.get('files', key); if (rec) out.push({ key, rec }); }
+  return out;
+}
+const stampOf = (copies) => copies.map(c => c.rec.added).join('|');
+function bytesOf(rec) { return new Uint8Array(rec.bytes.slice(0)); }   // PDF.js takes ownership: give it a copy
+const specOf = (id, copies) => ({ ...EDITIONS.find(e => e.id === id),
+  sources: copies.map(c => ({ id: c.key, file: c.rec.name, note: editionNote(id, c.rec.amendment) })) });
+
+// Does this PDF hold only part of the Standard (no appendices, or no front sections)?
+function isPartial(id, name, amendment, data) {
+  const spec = specOf(id, [{ key: id, rec: { name, amendment } }]);
+  const ed = buildEdition(spec, { [id]: new Source(spec.sources[0], data) });
+  return !ed.groups.some(g => g.kind === 'appendix') || !ed.groups.some(g => g.kind === 'other');
+}
+const listOf = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+
+// Build (or rebuild) an edition from its copies. Each copy: { key, rec, data }.
+async function buildFrom(id, copies) {
+  const spec = specOf(id, copies);
+  const sources = {};
+  for (const c of copies) sources[c.key] = new Source(spec.sources.find(s => s.id === c.key), c.data);
+  const ed = buildEdition(spec, sources);
+  applyNsw(ed, NSW);
+  applyAmendmentNotes(ed, NOTES, Object.fromEntries(copies.map(c => [c.key, c.rec.amendment])));
+  const base = copies[copies.length - 1];
+  ed.missing = missingAmendments(id, base.rec.amendment);
+  if (copies.length > 1 && ed.missing) {
+    // say which parts are current and which come from the older copy
+    const part = copies[0];
+    const fromPart = ed.groups.filter(g => g.items.length && ed.clauses[g.items[0].cid].src === part.key).map(g => g.label);
+    const partNote = editionNote(id, part.rec.amendment);
+    ed.missingLabel = 'Part of this edition is missing an amendment';
+    ed.missing = `This edition is combined from two of your copies. ${listOf(fromPart)} come from "${part.rec.name}"` +
+      `${partNote ? ' (' + partNote.toLowerCase() + ')' : ''}. ` +
+      `Everything else comes from "${base.rec.name}", which is missing ` +
+      `${(/missing (.+?)\. (?:It was|They were)/.exec(ed.missing) || [0, 'a later amendment'])[1]}, so those parts may be out of date.`;
+  }
+  EDS[id] = ed;
+  for (const c of copies) { closeDoc(c.key); DOCS[c.key] = Promise.resolve(c.data.doc); }
+  await store.put('indexes', id, { v: ENGINE_VERSION, added: stampOf(copies), edition: ed });
+}
+const read = (rec) => loadSource(pdfjs, bytesOf(rec), { onProgress: (i, n) => progress && progress(rec.name, i, n) });
+
 // ── start-up: load saved indexes (or rebuild them) ───────────────────────────
 const ready = (async () => {
   const j = (u) => nativeFetch(new URL(u, import.meta.url)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   [NOTES, NSW] = await Promise.all([j('./amendment_notes.json'), j('./nsw_variations.json')]);
   store.persist();
-  for (const id of await store.keys('files')) {
+  for (const id of new Set((await store.keys('files')).map(edOf))) {
     // one copy that can't be read must not stop the others (or the app) loading
     try {
-      const rec = await store.get('files', id);
-      if (!rec) continue;
+      const copies = await copiesOf(id);
+      if (!copies.length) continue;
       const saved = await store.get('indexes', id);
-      if (saved && saved.v === ENGINE_VERSION && saved.added === rec.added) { EDS[id] = saved.edition; applyNsw(EDS[id], NSW); }
-      else await rebuild(id, rec);
+      if (saved && saved.v === ENGINE_VERSION && saved.added === stampOf(copies)) { EDS[id] = saved.edition; applyNsw(EDS[id], NSW); continue; }
+      for (const c of copies) {
+        c.data = await read(c.rec);
+        if (c.rec.partial === undefined) {          // copies added before combining existed
+          c.rec.partial = isPartial(id, c.rec.name, c.rec.amendment, c.data);
+          await store.put('files', c.key, c.rec);
+        }
+      }
+      await buildFrom(id, copies);
     } catch (e) { console.error('BAL Check: could not load edition', id, e); }
   }
 })();
 
-function bytesOf(rec) { return new Uint8Array(rec.bytes.slice(0)); }   // PDF.js takes ownership: give it a copy
-
-async function finishEdition(id, rec, data) {
-  const meta = EDITIONS.find(e => e.id === id);
-  const spec = { ...meta, sources: [{ id, file: rec.name, note: editionNote(id, rec.amendment) }] };
-  const ed = buildEdition(spec, { [id]: new Source(spec.sources[0], data) });
-  applyNsw(ed, NSW);
-  applyAmendmentNotes(ed, NOTES, rec.amendment);
-  ed.missing = missingAmendments(id, rec.amendment);
-  EDS[id] = ed;
-  closeDoc(id);
-  DOCS[id] = Promise.resolve(data.doc);
-  await store.put('indexes', id, { v: ENGINE_VERSION, added: rec.added, edition: ed });
-}
-async function rebuild(id, rec) {
-  const data = await loadSource(pdfjs, bytesOf(rec), { onProgress: (i, n) => progress && progress(rec.name, i, n) });
-  await finishEdition(id, rec, data);
-}
 // DOCS holds the promise, not the document, so several page strips asking at
 // once share one open PDF instead of each opening its own copy.
-function getDoc(id) {
-  if (!DOCS[id]) {
-    DOCS[id] = store.get('files', id)
+function getDoc(key) {
+  if (!DOCS[key]) {
+    DOCS[key] = store.get('files', key)
       .then(rec => pdfjs.getDocument({ data: bytesOf(rec), isEvalSupported: false }).promise);
-    DOCS[id].catch(() => { delete DOCS[id]; });      // let the next request try again
+    DOCS[key].catch(() => { delete DOCS[key]; });      // let the next request try again
   }
-  return DOCS[id];
+  return DOCS[key];
 }
-function closeDoc(id) {
-  const p = DOCS[id];
-  delete DOCS[id];
-  if (PDF_URLS[id]) { URL.revokeObjectURL(PDF_URLS[id]); delete PDF_URLS[id]; }
+function closeDoc(key) {
+  const p = DOCS[key];
+  delete DOCS[key];
+  if (PDF_URLS[key]) { URL.revokeObjectURL(PDF_URLS[key]); delete PDF_URLS[key]; }
   if (p) p.then(d => d.destroy()).catch(() => {});
 }
 
@@ -102,11 +147,15 @@ async function libraryView() {
   const order = { '2018': 0, '2025': 1, '2009': 2, '1999': 3 };
   const out = [];
   for (const meta of [...EDITIONS].sort((a, b) => order[a.id] - order[b.id])) {
-    const rec = await store.get('files', meta.id);
-    out.push({ id: meta.id, cite: meta.cite, label: meta.label, loaded: !!rec,
-               original: rec ? rec.name : null, note: rec ? editionNote(meta.id, rec.amendment) : '',
-               added: rec ? rec.added : null, help: HELP[meta.id] || '',
-               missing: rec ? missingAmendments(meta.id, rec.amendment) : '' });
+    const copies = await copiesOf(meta.id);
+    const base = copies.length ? copies[copies.length - 1].rec : null;
+    const ed = EDS[meta.id];
+    out.push({ id: meta.id, cite: meta.cite, label: meta.label, loaded: !!base,
+               original: base ? base.name : null, note: base ? editionNote(meta.id, base.amendment) : '',
+               added: base ? base.added : null, help: HELP[meta.id] || '',
+               missing: base ? ((ed && ed.missing) || missingAmendments(meta.id, base.amendment)) : '',
+               // more than one entry = a combined edition (newer part-copy first)
+               copies: copies.map(c => ({ name: c.rec.name, note: editionNote(meta.id, c.rec.amendment), partial: !!c.rec.partial })) });
   }
   return out;
 }
@@ -114,24 +163,46 @@ async function addFiles(files) {
   const results = [];
   for (const f of files) {
     const name = f.name || 'file.pdf';
-    let data;
     try {
       const buf = await f.arrayBuffer();
-      data = await loadSource(pdfjs, new Uint8Array(buf.slice(0)), { onProgress: (i, n) => progress && progress(name, i, n) });
+      const data = await loadSource(pdfjs, new Uint8Array(buf.slice(0)), { onProgress: (i, n) => progress && progress(name, i, n) });
       const info = detect(data);
       if (info.error) { results.push({ file: name, ok: false, message: info.error }); continue; }
       const id = info.edition;
-      const replaced = !!(await store.get('files', id));
-      const rec = { name, bytes: buf, amendment: info.amendment, added: new Date().toISOString() };
-      await store.put('files', id, rec);
-      await finishEdition(id, rec, data);
       const cite = EDITIONS.find(e => e.id === id).cite;
-      const note = editionNote(id, info.amendment);
-      results.push({ file: name, ok: true, edition: id,
-                     message: cite + (note ? ', ' + note[0].toLowerCase() + note.slice(1) : '') + (replaced ? ' - replaces the copy you added before.' : ' - added.'),
-                     warning: missingAmendments(id, info.amendment) });
+      const noteOf = (a) => { const n = editionNote(id, a); return n ? ', ' + n[0].toLowerCase() + n.slice(1) : ''; };
+      const mine = { name, bytes: buf, amendment: info.amendment, added: new Date().toISOString(),
+                     partial: isPartial(id, name, info.amendment, data) };
+      const had = (await copiesOf(id)).map(c => c.rec);
+      const complete = had.find(r => !r.partial), partOld = had.find(r => r.partial);
+      // Work out what this edition is now made of: main (stored under the edition id)
+      // and, only when it is newer than a complete main, a part-copy used first.
+      let main = mine, part = null, message;
+      if (!mine.partial) {
+        if (partOld && partOld.amendment > mine.amendment) part = partOld;
+        message = cite + noteOf(mine.amendment) + (complete ? ' - replaces the complete copy you added before.' : ' - added.');
+      } else if (complete && mine.amendment > complete.amendment) {
+        main = complete; part = mine;
+        message = cite + noteOf(mine.amendment) + ' - added. This copy holds only part of the Standard.';
+      } else if (complete) {
+        results.push({ file: name, ok: false, message: 'This copy holds only part of ' + cite + ', and the complete copy you ' +
+          'already added is just as up to date, so it would add nothing. Your complete copy is unchanged.' });
+        continue;
+      } else {
+        message = cite + noteOf(mine.amendment) + (had.length ? ' - replaces the copy you added before.' : ' - added.') +
+          ' This copy holds only part of the Standard, so some sections and the appendices will be missing. ' +
+          'Add a complete copy as well (an older amendment is fine) and the two are combined.';
+      }
+      const copies = [];
+      if (part) copies.push({ key: id + PART, rec: part, data: part === mine ? data : await read(part) });
+      copies.push({ key: id, rec: main, data: main === mine ? data : await read(main) });
+      if (part) await store.put('files', id + PART, part); else { await store.del('files', id + PART); closeDoc(id + PART); }
+      await store.put('files', id, main);
+      await buildFrom(id, copies);
+      if (part) message += ` Combined with "${(part === mine ? main : part).name}": the newer copy's sections are used, and the rest comes from the complete copy.`;
+      results.push({ file: name, ok: true, edition: id, message, warning: EDS[id].missing });
     } catch (e) {
-      const msg = /password/i.test(e.message || '') ? 'This PDF is password protected, so it can\'t be read.'
+      const msg = /password/i.test(e.message || '') ? "This PDF is password protected, so it can't be read."
         : "This file couldn't be read as a PDF.";
       results.push({ file: name, ok: false, message: msg });
     }
@@ -139,9 +210,9 @@ async function addFiles(files) {
   return { results, editions: await libraryView() };
 }
 async function removeEdition(id) {
-  await store.del('files', id); await store.del('indexes', id);
+  for (const key of [id, id + PART]) { await store.del('files', key); closeDoc(key); }
+  await store.del('indexes', id);
   delete EDS[id];
-  closeDoc(id);
   return { editions: await libraryView() };
 }
 

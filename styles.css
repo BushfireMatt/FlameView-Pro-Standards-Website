@@ -135,6 +135,9 @@ table.eds td:first-child { font-family: var(--serif); font-weight: 700; color: v
 .price::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px;
                  background: linear-gradient(90deg, var(--bal-low), var(--bal-125), var(--bal-19), var(--bal-29), var(--bal-40), var(--bal-fz)); }
 .price h2 { font-size: 26px; margin-bottom: 8px; }
+.price-amount { font-family: var(--serif); font-weight: 700; font-size: 34px; color: var(--navy); margin: 4px 0 2px; }
+.price .btn { margin: 14px 0 10px; }
+.price-fine { font-size: 13px; color: var(--muted); max-width: 520px; margin: 0 auto; }
 
 /* faq */
 .faq { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 22px; }

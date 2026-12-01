@@ -21,6 +21,36 @@
     q.addEventListener('click', function () { q.parentElement.classList.toggle('open'); });
   });
 
+  // ── Buy (Stripe). The server says when card sales are switched on and the
+  // price; until then the pricing box keeps saying "coming soon".
+  var API = 'https://api.flameviewprogis.com.au';
+  fetch(API + '/api/standards/buy-info')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (info) {
+      if (!info || !info.enabled) return;
+      document.getElementById('priceText').hidden = true;
+      document.getElementById('buyBox').hidden = false;
+      document.getElementById('priceAmount').textContent = info.price || '';
+    })
+    .catch(function () {});
+  var buyBtn = document.getElementById('buyBtn');
+  buyBtn.addEventListener('click', function () {
+    var bm = document.getElementById('buyMsg');
+    buyBtn.disabled = true; buyBtn.textContent = 'Opening secure payment...'; bm.textContent = ''; bm.className = 'form-msg';
+    fetch(API + '/api/standards/checkout', { method: 'POST' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.url) { window.location.href = d.url; return; }
+        throw new Error((d && d.error) || 'failed');
+      })
+      .catch(function (e) {
+        bm.textContent = (e && e.message && e.message !== 'failed') ? e.message
+          : "Sorry, the payment page didn't open. Please try again, or email support@flameviewpro.com.au.";
+        bm.classList.add('bad');
+        buyBtn.disabled = false; buyBtn.textContent = 'Buy now';
+      });
+  });
+
   var form = document.getElementById('contactForm');
   var msg = document.getElementById('formMsg');
   form.addEventListener('submit', function (e) {

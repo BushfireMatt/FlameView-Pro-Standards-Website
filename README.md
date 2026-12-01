@@ -1,6 +1,6 @@
-# FlameView Pro Standards website
+# BAL Check & Compare website (working name; program built as FlameView Pro Standards)
 
-Product site for FlameView Pro Standards (Four by Four Pty Ltd). Static HTML/CSS/JS,
+Product site for BAL Check & Compare (Four by Four Pty Ltd). Static HTML/CSS/JS,
 published with GitHub Pages from `main`.
 
 - Enquiries post to `https://api.flameviewprogis.com.au/api/contact` (interest `fvp_standards`)

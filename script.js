@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  // Enquiries go to the FlameView Pro GIS licensing server, which lists them
-  // in the admin panel (Enquiries) tagged "fvp_standards".
+  // Enquiries go to the licensing server (shared with FlameView Pro GIS), which
+  // lists them in the admin panel (Enquiries) tagged "fvp_standards".
   var CONTACT_ENDPOINT = 'https://api.flameviewprogis.com.au/api/contact';
 
   var navbar = document.getElementById('navbar');
@@ -41,8 +41,8 @@
       interest: 'fvp_standards',
       message: document.getElementById('message').value.trim(),
       qualify: {
-        company: document.getElementById('company').value.trim(),
-        phone: document.getElementById('phone').value.trim()
+        industry: document.getElementById('role').value,   // shown as "industry" in admin Enquiries
+        company: document.getElementById('company').value.trim()
       }
     };
     fetch(CONTACT_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })

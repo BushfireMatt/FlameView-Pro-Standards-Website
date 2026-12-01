@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BAL Check">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1F4E79">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>BAL Check &amp; Compare</title>
+<style>
+  :root {
+    --navy: #1F4E79; --ink: #1b2430; --muted: #5d6b7a; --line: #d5dce4;
+    --bg: #f3f5f8; --panel: #ffffff; --hover: #eaf1f8; --sel: #d6e6f5;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: var(--ink);
+         background: var(--bg); display: flex; flex-direction: column; }
+  button { font: inherit; cursor: pointer; }
+  header { background: var(--navy); color: #fff; padding: 8px 14px; display: flex;
+           align-items: center; gap: 14px; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; white-space: nowrap; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid rgba(255,255,255,.45); background: transparent; color: #fff;
+                 padding: 5px 12px; border-radius: 4px; }
+  .tabs button.on { background: #fff; color: var(--navy); font-weight: bold; }
+  .tabs button.off { opacity: .55; }
+  #search { margin-left: auto; padding: 6px 10px; border-radius: 4px; border: 0; width: 260px;
+            max-width: 100%; font: inherit; }
+  #groups { background: var(--panel); border-bottom: 1px solid var(--line); padding: 8px 14px;
+            display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  #groups .hint { color: var(--muted); margin-right: 4px; }
+  .chip { border: 2px solid transparent; border-radius: 5px; padding: 6px 13px; font-weight: bold;
+          background: #e6eaef; color: var(--ink); }
+  .chip.on { border-color: var(--ink); box-shadow: 0 0 0 2px #fff inset; }
+  .chip.small { padding: 3px 9px; font-size: 12.5px; }
+  .g-general { background: #1F4E79; color: #fff; }
+  .g-other { background: #e6eaef; }
+  .g-appendix { background: #dbe6f3; color: var(--navy); }
+  .g-LOW { background: #dfeedd; } .g-12\.5, .g-L1 { background: #fff2a8; }
+  .g-19, .g-L2 { background: #ffd28a; } .g-29, .g-L3 { background: #ffab66; }
+  .g-40 { background: #ec6b56; color: #fff; } .g-FZ { background: #a61e1e; color: #fff; }
+  main { flex: 1; display: flex; min-height: 0; }
+  #list { width: 330px; min-width: 240px; background: var(--panel); border-right: 1px solid var(--line);
+          overflow-y: auto; padding: 6px 0; }
+  #list .head { padding: 6px 14px; color: var(--muted); font-size: 12.5px; display: flex;
+                justify-content: space-between; align-items: center; }
+  #list .head button { border: 0; background: none; color: var(--navy); text-decoration: underline; padding: 0; }
+  .item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 6px 14px;
+          line-height: 1.3; color: var(--ink); }
+  .item:hover { background: var(--hover); }
+  .item.on { background: var(--sel); font-weight: bold; }
+  .item.d0 { font-weight: bold; }
+  .item.d1 { padding-left: 30px; } .item.d2 { padding-left: 46px; } .item.d3 { padding-left: 60px; }
+  .item .snip { display: block; font-weight: normal; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .item .tag { font-weight: normal; font-size: 11.5px; color: var(--muted); }
+  #read { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  #bar { background: var(--panel); border-bottom: 1px solid var(--line); padding: 8px 14px;
+         display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #bar .lbl { color: var(--muted); }
+  #bar .lbl.cmp { color: var(--ink); font-weight: bold; margin-left: 6px; }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 4px; padding: 5px 10px; color: var(--navy); }
+  .btn:hover { background: var(--hover); }
+  .btn.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  #panes { flex: 1; display: flex; min-height: 0; }
+  .pane { flex: 1; min-width: 0; overflow-y: auto; padding: 12px 14px 40px; }
+  .pane + .pane { border-left: 2px solid var(--line); }
+  .pane h2 { color: var(--navy); font-size: 16px; margin: 0 0 2px; }
+  .pane .ref { color: var(--muted); font-size: 12.5px; margin-bottom: 8px; }
+  .pane .ref a { color: var(--navy); }
+  .pane img, canvas.seg { display: block; width: 100%; max-width: none; background: #fff;
+              border: 1px solid var(--line); margin-bottom: 6px; }
+  .pane .text { background: #fff; border: 1px solid var(--line); padding: 10px 14px; max-width: none; line-height: 1.5; }
+  .pane .text p { margin: 0 0 8px; }
+  mark.del { background: #ffd9d4; } mark.ins { background: #c9efcf; }
+  .picker { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .picker select { font: inherit; padding: 4px; max-width: 100%; }
+  .nsw { display: inline-block; font-size: 10.5px; font-weight: bold; border-radius: 3px; padding: 1px 5px;
+         margin-left: 6px; vertical-align: 1px; border: 1px solid #b45309; color: #b45309; background: #fff; }
+  .nsw.varied { background: #b45309; color: #fff; }
+  #nswToggle { border: 1px solid #b45309; color: #8a3f06; background: #fff; border-radius: 16px; padding: 4px 12px;
+               font-weight: bold; cursor: pointer; white-space: nowrap; }
+  #nswToggle.on { background: #b45309; color: #fff; }
+  .nswgroup { border-left: 5px solid #b45309; background: #fff4e5; padding: 7px 10px; margin: 6px 8px; font-size: 13px; }
+  .nswuse { font-weight: bold; color: #8a3f06; margin: 10px 0 6px; }
+  details.asw { margin-top: 14px; border: 1px dashed #c9b39a; border-radius: 6px; padding: 4px 10px; }
+  details.asw > summary { cursor: pointer; color: var(--muted); }
+  .nsw.del { text-decoration: line-through; }
+  .nswnote { border-left: 5px solid #b45309; background: #fff4e5; padding: 7px 10px; margin-bottom: 8px;
+             max-width: none; font-size: 13px; line-height: 1.45; }
+  .nswnote b { color: #8a3f06; }
+  .nswnote .src { color: var(--muted); font-size: 12px; }
+  .amd { display: inline-block; font-size: 10.5px; font-weight: bold; border-radius: 3px; padding: 1px 5px;
+         margin-left: 6px; vertical-align: 1px; background: #5b3fa0; color: #fff; }
+  .amdnote { border-left: 5px solid #5b3fa0; background: #f1ecfa; padding: 7px 10px; margin-bottom: 8px;
+             max-width: none; font-size: 13px; line-height: 1.45; }
+  .amdnote b { color: #44287f; }
+  .amdnote.quiet { border-left-color: #b9a8dc; background: #f7f4fc; color: var(--muted); }
+  .amdnote .src { color: var(--muted); font-size: 12px; }
+  .sum h2 { margin: 0 0 4px; }
+  .sum .count { color: var(--muted); margin: 6px 0 10px; }
+  table.sumt { border-collapse: collapse; width: 100%; max-width: 1400px; background: #fff; }
+  table.sumt th, table.sumt td { border: 1px solid var(--line); padding: 7px 10px; vertical-align: top; text-align: left; line-height: 1.45; }
+  table.sumt th { background: var(--panel); color: var(--navy); font-size: 13px; }
+  table.sumt td.it { white-space: nowrap; color: var(--muted); font-size: 12.5px; width: 1%; }
+  table.sumt td.none { color: var(--muted); font-style: italic; background: #fafbfc; }
+  table.sumt td.only-a { background: #fff3f1; } table.sumt td.only-b { background: #f0fbf2; }
+  @media (max-width: 760px) { table.sumt td.it { white-space: normal; } }
+  .empty { color: var(--muted); padding: 30px 14px; max-width: 560px; line-height: 1.5; }
+  .note { background: #fff7d6; border: 1px solid #ecd98a; padding: 6px 10px; border-radius: 4px;
+          margin-bottom: 8px; max-width: none; font-size: 13px; }
+  .refs { max-width: none; margin-top: 18px; }
+  .refs-h { color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em;
+            border-top: 2px solid var(--line); padding-top: 8px; margin-bottom: 6px; }
+  .refbox { border: 1px solid var(--line); border-left: 4px solid var(--navy); background: var(--panel);
+            margin-bottom: 8px; border-radius: 3px; }
+  .refbox > summary { cursor: pointer; padding: 7px 10px; color: var(--navy); font-weight: bold; list-style-position: inside; }
+  .refbox > summary .pg { color: var(--muted); font-weight: normal; font-size: 12.5px; }
+  .refbox > summary a { font-weight: normal; font-size: 12.5px; margin-left: 10px; color: var(--navy); }
+  .refbox .imgs { padding: 0 8px 4px; }
+  @media (max-width: 800px) {
+    main { flex-direction: column; } #list { width: 100%; max-height: 35vh; border-right: 0; border-bottom: 1px solid var(--line); }
+    #panes { flex-direction: column; } .pane + .pane { border-left: 0; border-top: 2px solid var(--line); }
+  }
+  /* web version: room for the iPad's notch/home bar, bigger touch targets */
+  header { padding-top: max(8px, env(safe-area-inset-top)); padding-left: max(14px, env(safe-area-inset-left));
+           padding-right: max(14px, env(safe-area-inset-right)); }
+  canvas.seg { height: auto; }
+  @media (pointer: coarse) {
+    .item { padding: 10px 14px; } .item.d1 { padding-left: 32px; } .item.d2 { padding-left: 50px; } .item.d3 { padding-left: 66px; }
+    .chip { padding: 9px 15px; } .btn { padding: 8px 13px; } .tabs button { padding: 7px 14px; }
+    #search { font-size: 16px; }   /* stops iPad zooming into the box */
+  }
+  header h1 { display: flex; align-items: center; gap: 8px; }
+  .appicon { height: 28px; width: 28px; border-radius: 6px; display: block; }
+  #boot { position: fixed; inset: 0; background: var(--bg); z-index: 70; display: flex; align-items: center; justify-content: center;
+          flex-direction: column; gap: 10px; color: var(--muted); }
+  #boot[hidden] { display: none; }
+  .homehint { background: #eef4fb; border: 1px solid #c9dbee; border-radius: 6px; padding: 8px 12px; margin: 10px 0 0; font-size: 13.5px; }
+  /* setup / Manage standards (sold version) */
+  #manage { margin-left: auto; border: 1px solid rgba(255,255,255,.6); background: transparent; color: #fff;
+            border-radius: 4px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+  #manage:hover { background: rgba(255,255,255,.12); }
+  #setup { position: fixed; inset: 0; background: rgba(20,32,48,.55); z-index: 50; overflow-y: auto; padding: 24px 16px; }
+  #setup[hidden] { display: none; }
+  .setup-box { background: #fff; max-width: 860px; margin: 0 auto; border-radius: 8px; padding: 22px 26px 26px;
+               box-shadow: 0 10px 40px rgba(0,0,0,.25); line-height: 1.5; }
+  .setup-box h2 { margin: 0 0 6px; color: var(--navy); font-size: 22px; }
+  .setup-box h3 { margin: 20px 0 6px; color: var(--navy); font-size: 16px; }
+  .setup-box .lead { font-size: 15px; margin: 0 0 4px; }
+  table.lib { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  table.lib th, table.lib td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+  table.lib th { color: var(--muted); font-weight: normal; font-size: 12.5px; }
+  table.lib td.ok { color: #1f7a35; font-weight: bold; }
+  table.lib td.no { color: var(--muted); }
+  table.lib .small { display: block; font-weight: normal; color: var(--muted); font-size: 12px; }
+  table.lib td.act { white-space: nowrap; text-align: right; }
+  .drop { border: 2px dashed #9fb3c8; border-radius: 8px; padding: 22px; text-align: center; background: #f6f9fc; margin-top: 6px; }
+  .drop.over { background: #e3eef9; border-color: var(--navy); }
+  .drop .big { font-size: 15px; margin-bottom: 10px; }
+  .primary { background: var(--navy); color: #fff; border: 0; border-radius: 4px; padding: 9px 18px; font-size: 15px; cursor: pointer; }
+  .primary:disabled { opacity: .45; cursor: default; }
+  #setupMsgs .m { padding: 7px 10px; border-radius: 4px; margin-top: 8px; }
+  #setupMsgs .m.warn { background: #fff1d6; border-left: 4px solid #d98b00; }
+  table.lib .miss { display: block; font-weight: normal; color: #9a5b00; font-size: 12px; margin-top: 3px; }
+  .misschip { background: #fff1d6; border: 1px solid #e0b25a; color: #7a4a00; border-radius: 4px; padding: 3px 8px;
+              font-size: 12.5px; cursor: pointer; }
+  #setupMsgs .m.ok { background: #e7f6ea; } #setupMsgs .m.bad { background: #fdecea; } #setupMsgs .m.busy { background: #fff7d6; }
+  #lic { position: fixed; inset: 0; background: rgba(20,32,48,.6); z-index: 60; overflow-y: auto; padding: 40px 16px; }
+  #lic[hidden] { display: none; }
+  #lic .setup-box { max-width: 560px; }
+  #lic input { width: 100%; box-sizing: border-box; font-size: 15px; padding: 9px 10px; border: 1px solid #9fb3c8;
+               border-radius: 4px; font-family: Consolas, monospace; margin: 6px 0 10px; }
+  .licline { background: #f2f6fa; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 10px 0 4px;
+             display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .licline .grow { flex: 1; min-width: 200px; }
+  .nswtip { background: #fff4e5; border-left: 5px solid #b45309; padding: 8px 12px; margin: 12px 0 0; }
+  .disclaim { background: #f2f6fa; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 10px 0 0; font-size: 13px; }
+  .setup-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+  @media (max-width: 640px) { .setup-box { padding: 16px; } table.lib td.act { white-space: normal; } }
+</style>
+</head>
+<body>
+<div id="boot"><div style="font:700 20px Georgia,serif;color:#1F4E79">BAL Check &amp; Compare</div><div id="bootMsg">Opening&hellip;</div></div>
+<header>
+  <h1><img src="icon-192.png" alt="" class="appicon"><span id="appname">BAL Check &amp; Compare</span></h1>
+  <div class="tabs" id="tabs"></div>
+  <button id="nswToggle" title="Show AS 3959 as varied in NSW by Planning for Bush Fire Protection 2019, section 7.5.2">NSW: Off</button>
+  <input id="search" type="search" placeholder="Search this edition (word or clause no.)">
+  <button id="manage" hidden title="Add, replace or remove your copies of the Standard">Manage standards</button>
+</header>
+<div id="lic" hidden>
+  <div class="setup-box">
+    <h2>Enter your licence key</h2>
+    <p id="licReason" style="margin:0 0 6px"></p>
+    <label for="lkey" style="font-weight:bold">Licence key</label>
+    <input id="lkey" type="text" autocomplete="off" spellcheck="false" placeholder="Paste the key from your welcome email">
+    <div id="licMsg"></div>
+    <p style="color:var(--muted);margin-top:12px">Your licence key is in your welcome email.
+       No key yet? Contact <a href="mailto:support@flameviewpro.com.au">support@flameviewpro.com.au</a>.
+       The key is checked online, so this device needs an internet connection the first time.</p>
+    <p style="color:var(--muted);font-size:13px">Activating means you accept the <a href="https://api.flameviewprogis.com.au/terms/bal-check" target="_blank" rel="noopener">licence agreement and disclaimer</a>: this program is an aid only and does not replace the Standard or expert advice.</p>
+    <div class="setup-actions"><button class="btn" id="licCancel" hidden>Cancel</button><button class="primary" id="licGo">Activate</button></div>
+  </div>
+</div>
+<div id="setup" hidden>
+  <div class="setup-box">
+    <h2 id="setupTitle">Your standards</h2>
+    <p class="lead">This program shows AS 3959 from your own copies of the Standard. Your copies stay on this device. They are never uploaded or shared.</p>
+    <div class="licline" id="licLine" hidden><span class="grow" id="licText"></span><button class="btn" id="licChange">Change licence key</button></div>
+    <h3>1. Have your PDF copies ready</h3>
+    <p>Save each copy somewhere easy to find, such as your Desktop or Downloads folder. Use the PDF file as supplied by Standards Australia, not a scan or a printout. You don't need every edition: add the ones you have.</p>
+    <table class="lib"><thead><tr><th>Edition</th><th>Your copy</th><th>Where to get it</th><th></th></tr></thead><tbody id="libRows"></tbody></table>
+    <h3>2. Add them</h3>
+    <div class="drop" id="drop">
+      <div class="big">Drag your PDF files here, or</div>
+      <button class="primary" id="pick">Choose PDF files&hellip;</button>
+      <input type="file" id="files" accept=".pdf,application/pdf" multiple hidden>
+      <div class="small" style="margin-top:8px;color:var(--muted)">You can choose several at once. Each one is checked, then the program works out which edition it is.</div>
+    </div>
+    <div id="setupMsgs"></div>
+    <p class="homehint" id="homeHint" hidden>On an iPad: tap the Share button in Safari, then <b>Add to Home Screen</b>.
+       It then opens like an app, full screen, and works offline.</p>
+    <p style="color:var(--muted);margin-top:14px">You can add another edition, or replace a copy with a newer one, at any time with the <b>Manage standards</b> button at the top right.</p>
+    <p class="nswtip"><b>Working in NSW?</b> Turn on the <b>NSW</b> switch at the top. It shows AS 3959 as varied in NSW by Planning for Bush Fire Protection 2019 (section 7.5.2), and swaps in the clauses NSW uses in place of the ones it replaces.</p>
+    <p class="disclaim"><b>Please note.</b> This program is an aid only. All care is taken, but it reads your PDF copies automatically and can be wrong or incomplete. Always check a requirement in the Standard itself, and in Planning for Bush Fire Protection where it applies, before relying on it. It does not replace expert advice. <a href="https://api.flameviewprogis.com.au/terms/bal-check" target="_blank" rel="noopener">Licence agreement and disclaimer</a></p>
+    <div class="setup-actions"><button class="primary" id="setupDone">Close</button></div>
+  </div>
+</div>
+<div id="groups"></div>
+<main>
+  <nav id="list"></nav>
+  <section id="read">
+    <div id="bar"></div>
+    <div id="panes"><div class="empty">Loading&hellip;</div></div>
+  </section>
+</main>
+
+<script type="module">
+import './api.js?v=bcc-web-0.1.3';
+let DATA = null;
+const S = { ed: null, group: null, cid: null, cmp: null, view: "pages", results: null, query: "" };
+// NSW switch: on = AS 3959 as varied in NSW (PBP 2019 s 7.5.2); off = AS 3959 as written
+try { S.nsw = localStorage.getItem("as3959_nsw") === "1"; } catch (e) { S.nsw = false; }
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const edition = id => DATA.editions.find(e => e.id === id);
+const groupClass = g => "g-" + (g.kind === "bal" ? g.id.replace("BAL-", "") : g.kind);
+
+function save() { try { localStorage.setItem("as3959", JSON.stringify({ ed: S.ed, group: S.group, cid: S.cid })); } catch (e) {} }
+function restore() { try { return JSON.parse(localStorage.getItem("as3959") || "null"); } catch (e) { return null; } }
+
+function flat(items, depth, out) {
+  for (const it of items) { out.push({ cid: it.cid, depth }); flat(it.children, depth + 1, out); }
+  return out;
+}
+function groupCids(ed, gid) {
+  const g = ed.groups.find(x => x.id === gid);
+  return g ? flat(g.items, 0, []) : [];
+}
+
+const STOP = new Set(["and", "the", "of", "for", "to", "in", "or", "a", "including", "construction", "requirements", "general"]);
+function words(s) { return new Set(s.toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.replace(/s$/, ""))); }
+function similarity(a, b) {
+  const A = words(a), B = words(b); if (!A.size || !B.size) return 0;
+  let n = 0; A.forEach(w => { if (B.has(w)) n++; });
+  return n / Math.min(A.size, B.size) - Math.abs(A.size - B.size) * 0.02;
+}
+// Find the same item in another BAL / level / edition.
+function findMatch(fromEd, fromCid, toEd, toGid) {
+  const c = fromEd.clauses[fromCid]; const cands = groupCids(toEd, toGid).map(x => x.cid);
+  if (!cands.length) return null;
+  if (fromEd.id === toEd.id && c.ckey) {
+    const hit = cands.find(id => toEd.clauses[id].ckey === c.ckey); if (hit) return hit;
+  }
+  let hit = cands.find(id => toEd.clauses[id].tkey && toEd.clauses[id].tkey === c.tkey);
+  if (hit) return hit;
+  let best = null, bs = 0.6;
+  for (const id of cands) { const s = similarity(c.name || c.label, toEd.clauses[id].name || toEd.clauses[id].label); if (s > bs) { bs = s; best = id; } }
+  return best;
+}
+
+function setEdition(id) {
+  const ed = edition(id); S.ed = id; S.cmp = null; S.results = null; S.query = ""; $("search").value = "";
+  if (!ed.available) { S.group = null; S.cid = null; render(); return; }
+  S.group = null; S.cid = null; render();
+}
+function setGroup(gid) {
+  const ed = edition(S.ed); const prev = S.cid; const prevGroup = S.group;
+  S.group = gid; S.results = null; S.cmp = null;
+  // keep the same item in view when hopping between BALs
+  S.cid = (prev && prevGroup !== gid) ? findMatch(ed, prev, ed, gid) : null;
+  render();
+}
+function openClause(cid) {
+  const ed = edition(S.ed); S.cid = cid; S.group = ed.clauses[cid].group;
+  if (S.cmp) S.cmp.cid = findMatch(ed, cid, edition(S.cmp.ed), S.cmp.group);
+  render();
+}
+function compareWith(edId, gid) {
+  const ed = edition(S.ed), ted = edition(edId);
+  if (S.cmp && S.cmp.ed === edId && S.cmp.group === gid) { S.cmp = null; render(); return; }
+  S.cmp = { ed: edId, group: gid, cid: S.cid ? findMatch(ed, S.cid, ted, gid) : null }; render();
+}
+
+function amdBadge(c) {
+  if (!c.amd || !c.amd.badge) return null;
+  const b = el("span", "amd", c.amd.badge); b.title = c.amd.heading + " " + c.amd.text; return b;
+}
+// In NSW, the clause actually used in place of this one (or the same clause).
+function eff(ed, cid) {
+  const c = cid && ed.clauses[cid];
+  if (!S.nsw || !c || !c.nsw || !c.nsw.use) return cid;
+  let num = c.nsw.use;
+  while (num) {
+    const hit = Object.keys(ed.clauses).find(id => ed.clauses[id].num === num);
+    if (hit) return hit;
+    num = num.includes(".") ? num.slice(0, num.lastIndexOf(".")) : "";
+  }
+  return cid;
+}
+function nswBadge(c) {
+  if (!S.nsw || !c.nsw || c.nsw.quiet) return null;
+  const txt = c.nsw.use ? "NSW: use " + c.nsw.use : (c.nsw.deleted ? "NSW: deleted" : "NSW");
+  const b = el("span", "nsw " + c.nsw.kind, txt);
+  b.title = (c.nsw.kind === "varied" ? "Varied in NSW: " : "NSW note: ") + c.nsw.text;
+  return b;
+}
+function renderTabs() {
+  const t = $("tabs"); t.innerHTML = "";
+  for (const ed of DATA.editions) {
+    const b = el("button", (ed.id === S.ed ? "on " : "") + (ed.available ? "" : "off"), ed.label);
+    b.title = ed.available ? ed.cite : ed.cite + " - no copy loaded";
+    b.onclick = () => setEdition(ed.id); t.appendChild(b);
+  }
+}
+function renderGroups() {
+  const box = $("groups"); box.innerHTML = ""; const ed = edition(S.ed);
+  if (!ed.available) return;
+  box.appendChild(el("span", "hint", ed.mode === "levels" ? "Pick a level:" : "Pick a BAL:"));
+  if (ed.missing) {
+    const w = el("span", "misschip", "\u26a0 Your copy is missing an amendment");
+    w.title = ed.missing + " Click to manage your standards."; w.style.order = 99; w.style.marginLeft = "auto";
+    w.onclick = () => { if (PRODUCT.byo) openSetup(false); else alert(ed.missing); };
+    box.appendChild(w);
+  }
+  for (const g of ed.groups) {
+    const b = el("button", "chip " + groupClass(g) + (g.id === S.group && !S.results ? " on" : ""), g.label);
+    b.onclick = () => setGroup(g.id); box.appendChild(b);
+  }
+}
+function renderList() {
+  const list = $("list"); list.innerHTML = ""; const ed = edition(S.ed);
+  if (!ed.available) return;
+  if (S.results) {
+    const head = el("div", "head"); head.appendChild(el("span", "", S.results.length + " result" + (S.results.length === 1 ? "" : "s") + " for “" + S.query + "”"));
+    const x = el("button", "", "clear"); x.onclick = () => { S.results = null; S.query = ""; $("search").value = ""; render(); };
+    head.appendChild(x); list.appendChild(head);
+    for (const r of S.results) {
+      const c = ed.clauses[r.cid]; const g = ed.groups.find(x => x.id === c.group);
+      const b = el("button", "item" + (r.cid === S.cid ? " on" : ""));
+      b.appendChild(el("span", "", c.label + " ")); b.appendChild(el("span", "tag", "[" + g.label + "]"));
+      const badge = nswBadge(c); if (badge) b.appendChild(badge); const ab = amdBadge(c); if (ab) b.appendChild(ab);
+      b.appendChild(el("span", "snip", "…" + r.snip + "…"));
+      b.onclick = () => openClause(r.cid); list.appendChild(b);
+    }
+    return;
+  }
+  const g = ed.groups.find(x => x.id === S.group);
+  if (!g) { list.appendChild(el("div", "empty", (ed.mode === "levels" ? "Pick a level" : "Pick a BAL") + " above to list its requirements.")); return; }
+  list.appendChild(el("div", "head", g.label + " requirements"));
+  const gn = S.nsw && ed.nsw_groups && ed.nsw_groups[g.id];
+  if (gn) { const n = el("div", "nswgroup"); n.appendChild(el("b", "", "NSW: ")); n.appendChild(el("span", "", gn.text + " (" + gn.ref + ")")); list.appendChild(n); }
+  for (const row of flat(g.items, 0, [])) {
+    const c = ed.clauses[row.cid];
+    const b = el("button", "item d" + Math.min(row.depth, 3) + (row.cid === S.cid ? " on" : ""), c.label);
+    const badge = nswBadge(c); if (badge) b.appendChild(badge); const ab = amdBadge(c); if (ab) b.appendChild(ab);
+    b.onclick = () => openClause(row.cid); list.appendChild(b);
+  }
+  const on = list.querySelector(".item.on"); if (on) on.scrollIntoView({ block: "nearest" });
+}
+
+function renderBar() {
+  const bar = $("bar"); bar.innerHTML = ""; const ed = edition(S.ed);
+  const c = (ed.available && S.cid) ? ed.clauses[S.cid] : null;
+  const g = ed.available ? ed.groups.find(x => x.id === (c ? c.group : S.group)) : null;
+  if (!g || (!c && g.kind !== "bal")) { bar.style.display = "none"; return; }
+  bar.style.display = "flex";
+  if (c) {
+    const copy = el("button", "btn", "Copy reference"); copy.title = c.ref;
+    copy.onclick = async () => { try { await navigator.clipboard.writeText(c.ref); copy.textContent = "Copied: " + c.ref; } catch (e) { copy.textContent = c.ref; } setTimeout(() => copy.textContent = "Copy reference", 2500); };
+    bar.appendChild(copy);
+  }
+  if (g.kind === "bal") {
+    bar.appendChild(el("span", "lbl cmp", "Compare " + g.label + " side by side with:"));
+    for (const og of ed.groups.filter(x => x.kind === "bal" && x.id !== g.id)) {
+      const on = S.cmp && S.cmp.ed === ed.id && S.cmp.group === og.id;
+      const b = el("button", "chip small " + groupClass(og) + (on ? " on" : ""), og.label);
+      b.onclick = () => compareWith(ed.id, og.id); bar.appendChild(b);
+    }
+  }
+  const others = DATA.editions.filter(e => e.available && e.id !== ed.id);
+  if (c && others.length) {
+    const sel = el("select", "btn"); sel.appendChild(new Option("Another edition…", ""));
+    for (const o of others) sel.appendChild(new Option(o.cite, o.id));
+    sel.onchange = () => {
+      if (!sel.value) return; const ted = edition(sel.value);
+      // best matching item anywhere in the other edition's BAL / level groups
+      let best = null, bs = -1;
+      for (const tg of ted.groups.filter(x => x.kind === g.kind)) {
+        const m = findMatch(ed, S.cid, ted, tg.id); if (!m) continue;
+        let s = similarity(c.name || c.label, ted.clauses[m].name) + (tg.id === g.id ? 1 : 0);
+        if (s > bs) { bs = s; best = { ed: ted.id, group: tg.id, cid: m }; }
+      }
+      S.cmp = best || { ed: ted.id, group: (ted.groups.find(x => x.kind === g.kind) || ted.groups[0]).id, cid: null };
+      render();
+    };
+    bar.appendChild(sel);
+  }
+  if (S.cmp && c) {
+    const v1 = el("button", "btn" + (S.view === "pages" ? " on" : ""), "Pages");
+    const v3 = el("button", "btn" + (S.view === "summary" ? " on" : ""), "Summary");
+    const v2 = el("button", "btn" + (S.view === "diff" ? " on" : ""), "Differences");
+    v1.onclick = () => { S.view = "pages"; render(); }; v2.onclick = () => { S.view = "diff"; render(); };
+    v3.onclick = () => { S.view = "summary"; render(); }; v3.title = "List exactly what differs, item by item";
+    const x = el("button", "btn", "Close compare"); x.onclick = () => { S.cmp = null; render(); };
+    bar.appendChild(el("span", "lbl", "Show:")); bar.appendChild(v1); bar.appendChild(v3); bar.appendChild(v2); bar.appendChild(x);
+  }
+}
+
+function paneHead(pane, ed, c) {
+  const g = ed.groups.find(x => x.id === c.group);
+  const h = el("h2", "", c.label + (g.kind === "bal" ? "  –  " + g.label : "")); pane.appendChild(h);
+  const ref = el("div", "ref"); ref.appendChild(el("span", "", c.ref + (c.note ? " · " + c.note : "") + " · "));
+  const a = el("a", "", "open page " + c.page + " in the PDF"); a.href = "#"; a.onclick = (e) => { e.preventDefault(); window.openPdf(c.src, c.page); }; ref.appendChild(a);
+  pane.appendChild(ref);
+  if (S.nsw && c.nsw) {
+    const n = el("div", "nswnote");
+    n.appendChild(el("b", "", c.nsw.kind === "varied" ? "Varied in NSW. " : "NSW note. "));
+    n.appendChild(el("span", "", c.nsw.text + " "));
+    n.appendChild(el("span", "src", "(" + c.nsw.ref + ")"));
+    pane.appendChild(n);
+  }
+  if (c.amd) {
+    const a = c.amd, n = el("div", "amdnote" + (a.text ? "" : " quiet"));
+    if (a.text) {
+      if (a.heading) n.appendChild(el("b", "", a.heading + " "));
+      n.appendChild(el("span", "", a.text + " "));
+    }
+    if (a.marks) n.appendChild(el("span", "", (a.text ? "" : "") + a.marks + (a.text ? " " : " The earlier wording is not held, so the change is not described. ")));
+    if (a.text) n.appendChild(el("span", "src", "(" + a.ref + ". " + a.tail + ")"));
+    pane.appendChild(n);
+  }
+  if (ed.id === "2025") pane.appendChild(el("div", "note", "Public comment draft. Not in force and may differ from any published edition."));
+}
+function panePages(pane, c) {
+  for (const s of c.segs) {
+    pane.appendChild(window.segImage(c.src, s, c.label + ", page " + (s[0] + 1)));
+  }
+}
+// The clause's pages; with the NSW switch on, the clause NSW uses in its place
+// (or a note that NSW deletes it), with the AS 3959 wording folded away below.
+function paneBody(pane, ed, cid) {
+  const c = ed.clauses[cid], use = eff(ed, cid);
+  if (use !== cid) {
+    const u = ed.clauses[use], ug = ed.groups.find(x => x.id === u.group);
+    pane.appendChild(el("div", "nswuse", "In NSW, Clause " + u.num + " (" + ug.label + ") applies here:"));
+    panePages(pane, u); paneRefs(pane, u);
+  } else if (S.nsw && c.nsw && c.nsw.deleted) {
+    // nothing from AS 3959 applies: the note above says what NSW requires
+  } else { panePages(pane, c); paneRefs(pane, c); return; }
+  const d = el("details", "asw");
+  d.appendChild(el("summary", "", "AS 3959 Clause " + (c.num || c.label) + " as written (" + (use !== cid ? "replaced" : "deleted") + " in NSW)"));
+  let filled = false;
+  d.addEventListener("toggle", () => { if (d.open && !filled) { filled = true; panePages(d, c); } });
+  pane.appendChild(d);
+}
+// Figures, tables and appendices the clause mentions, shown under its own text.
+function paneRefs(pane, c) {
+  if (!c.refs || !c.refs.length) return;
+  const wrap = el("div", "refs");
+  wrap.appendChild(el("div", "refs-h", "Mentioned in this clause"));
+  const many = c.refs.length > 4;
+  for (const r of c.refs) {
+    const box = el("details", "refbox");
+    const sum = el("summary", "", r.label + " ");
+    sum.appendChild(el("span", "pg", "· page " + r.page));
+    if (r.cid) {
+      const go = el("a", "", "open on its own"); go.href = "#";
+      go.onclick = e => { e.preventDefault(); openClause(r.cid); };
+      sum.appendChild(go);
+    }
+    box.appendChild(sum);
+    const imgs = el("div", "imgs"); box.appendChild(imgs);
+    const fill = () => {
+      if (imgs.childElementCount) return;
+      for (const s of r.segs) {
+        imgs.appendChild(window.segImage(s[0], s.slice(1), r.label + ", page " + (s[1] + 1)));
+      }
+    };
+    box.addEventListener("toggle", () => { if (box.open) fill(); });
+    // open straight away unless the list is long or the item is a big appendix
+    if (!many && r.segs.length <= 8) { box.open = true; fill(); }
+    wrap.appendChild(box);
+  }
+  pane.appendChild(wrap);
+}
+function picker(pane) {
+  const ted = edition(S.cmp.ed); const box = el("div", "picker");
+  const se = el("select"); for (const e of DATA.editions.filter(e => e.available)) se.appendChild(new Option(e.cite, e.id)); se.value = S.cmp.ed;
+  se.onchange = () => { const ne = edition(se.value); const cur = ted.groups.find(x => x.id === S.cmp.group);
+    const ng = (cur && ne.groups.find(x => x.label === cur.label)) || ne.groups.find(x => x.kind === "bal") || ne.groups[0];
+    S.cmp = { ed: ne.id, group: ng.id, cid: findMatch(edition(S.ed), S.cid, ne, ng.id) }; render(); };
+  const sg = el("select"); for (const g of ted.groups) sg.appendChild(new Option(g.label, g.id)); sg.value = S.cmp.group;
+  sg.onchange = () => { S.cmp.group = sg.value; S.cmp.cid = findMatch(edition(S.ed), S.cid, ted, sg.value); render(); };
+  const si = el("select"); si.appendChild(new Option("Pick an item…", ""));
+  for (const row of groupCids(ted, S.cmp.group)) si.appendChild(new Option("  ".repeat(row.depth) + ted.clauses[row.cid].label, row.cid));
+  si.value = S.cmp.cid || ""; si.onchange = () => { S.cmp.cid = si.value || null; render(); };
+  box.appendChild(se); box.appendChild(sg); box.appendChild(si); pane.appendChild(box);
+}
+
+// Exact, item-by-item list of what differs between two clauses.
+function sideName(ed, c, other, oc) {
+  const g = ed.groups.find(x => x.id === c.group), og = other.groups.find(x => x.id === oc.group);
+  let n = ed.id === other.id ? g.label : (g.label === og.label ? ed.label : ed.label + " " + g.label);
+  return n + " (" + (c.num || c.label) + ")";
+}
+function paneSummary(panes, ed, c, ted, tc) {
+  const pane = el("div", "pane sum"); panes.appendChild(pane);
+  const ea = ed.clauses[eff(ed, S.cid)], eb = ted.clauses[eff(ted, S.cmp.cid)];
+  const na = sideName(ed, c, ted, tc).replace("(" + (c.num || c.label) + ")", "(" + (ea.num || ea.label) + ")"),
+        nb = sideName(ted, tc, ed, c).replace("(" + (tc.num || tc.label) + ")", "(" + (eb.num || eb.label) + ")");
+  pane.appendChild(el("h2", "", "What differs: " + na + " and " + nb));
+  picker(pane);
+  const box = el("div", "", "Comparing…"); pane.appendChild(box);
+  const my = ++diffToken;
+  fetch("/api/summary?a=" + encodeURIComponent(ed.id + ":" + eff(ed, S.cid)) + "&b=" + encodeURIComponent(ted.id + ":" + eff(ted, S.cmp.cid)))
+    .then(r => r.json()).then(d => {
+      if (my !== diffToken) return;
+      box.innerHTML = "";
+      const nd = d.rows.length;
+      let msg = nd ? nd + (nd === 1 ? " item differs" : " items differ") + ". " + d.same + (d.same === 1 ? " item is" : " items are") + " worded the same and not listed."
+                   : "The wording of these two items is the same.";
+      if (!d.title_same) msg += " The headings differ: “" + c.label + "” and “" + tc.label + "”.";
+      box.appendChild(el("div", "count", msg));
+      const subs = [[c, ea], [tc, eb]].filter(([o, e]) => o !== e).map(([o, e]) => "Clause " + o.num + " is replaced by Clause " + e.num);
+      if (subs.length) box.appendChild(el("div", "nswnote", "NSW switch on: " + subs.join("; ") + " (PBP 2019 section 7.5.2), so that clause is compared."));
+      if (nd) {
+        const t = el("table", "sumt"), hr = el("tr");
+        for (const h of ["Item", na, nb]) hr.appendChild(el("th", "", h));
+        t.appendChild(hr);
+        for (const r of d.rows) {
+          const tr = el("tr");
+          const lab = r.kind === "changed" ? (r.la === r.lb ? r.la : r.la + " / " + r.lb) : (r.la || r.lb);
+          tr.appendChild(el("td", "it", lab));
+          const ta = el("td", r.kind === "a" ? "only-a" : (r.kind === "b" ? "none" : ""));
+          const tb = el("td", r.kind === "b" ? "only-b" : (r.kind === "a" ? "none" : ""));
+          if (r.kind === "b") ta.textContent = "Not in " + na; else ta.innerHTML = r.a;
+          if (r.kind === "a") tb.textContent = "Not in " + nb; else tb.innerHTML = r.b;
+          tr.appendChild(ta); tr.appendChild(tb); t.appendChild(tr);
+        }
+        box.appendChild(t);
+      }
+      box.appendChild(el("div", "note", "Exact wording, read from the PDF text. Red = only in " + na + ", green = only in " + nb + ". Differences in the clause numbers each item points to (e.g. 7.6.5 and 8.6.5) are ignored. Tables and figures are not compared: check them on the Pages view."));
+    }).catch(() => { box.textContent = "Could not compare these items."; });
+}
+
+let diffToken = 0;
+function renderPanes() {
+  const panes = $("panes"); panes.innerHTML = ""; const ed = edition(S.ed);
+  if (!ed.available) {
+    if (PRODUCT.byo) {
+      const box = el("div", "empty", "You haven't added your copy of " + ed.cite + " yet. ");
+      const b = el("button", "primary", "Add your copy"); b.onclick = () => openSetup(false);
+      box.appendChild(el("br")); box.appendChild(el("br")); box.appendChild(b); panes.appendChild(box);
+    } else {
+      panes.appendChild(el("div", "empty", "No copy of " + ed.cite + " is loaded. Save the PDF as  standards\\" + ed.expects + "  in the app folder, run  python build_index.py  and refresh this page."));
+    }
+    return;
+  }
+  if (!S.group && !S.results) return;
+  if (!S.cid) {
+    const cg = S.cmp ? edition(S.cmp.ed).groups.find(x => x.id === S.cmp.group) : null;
+    panes.appendChild(el("div", "empty", cg
+      ? "Pick a requirement from the list on the left. It will open with the same item for " + cg.label + " beside it."
+      : "Pick a requirement from the list on the left to read it. To see another BAL beside it, click one of the Compare buttons above."));
+    return;
+  }
+  const c = ed.clauses[S.cid];
+  const left = el("div", "pane"); paneHead(left, ed, c); panes.appendChild(left);
+  if (!S.cmp) { paneBody(left, ed, S.cid); return; }
+  const ted = edition(S.cmp.ed);
+  if (S.view === "summary" && S.cmp.cid) { left.remove(); paneSummary(panes, ed, c, ted, ted.clauses[S.cmp.cid]); return; }
+  const right = el("div", "pane"); picker(right); panes.appendChild(right);
+  const tc = S.cmp.cid ? ted.clauses[S.cmp.cid] : null;
+  if (!tc) { paneBody(left, ed, S.cid); right.appendChild(el("div", "empty", "No directly matching item was found here. Pick one from the list above.")); return; }
+  paneHead(right, ted, tc);
+  if (S.view === "pages") { paneBody(left, ed, S.cid); paneBody(right, ted, S.cmp.cid); return; }
+  for (const [pane, e, id] of [[left, ed, S.cid], [right, ted, S.cmp.cid]]) {
+    const u = eff(e, id); if (u !== id) pane.appendChild(el("div", "nswuse", "In NSW, Clause " + e.clauses[u].num + " applies here, so its wording is compared."));
+  }
+  const lt = el("div", "text", "Comparing…"), rt = el("div", "text"); left.appendChild(lt); right.appendChild(rt);
+  const my = ++diffToken;
+  fetch("/api/diff?a=" + encodeURIComponent(ed.id + ":" + eff(ed, S.cid)) + "&b=" + encodeURIComponent(ted.id + ":" + eff(ted, S.cmp.cid)))
+    .then(r => r.json()).then(d => {
+      if (my !== diffToken) return;
+      if (d.same) { const n = el("div", "note", "The wording of these two items is the same."); left.insertBefore(n, lt); }
+      else { left.insertBefore(el("div", "note", "Red = only in this item. Green = only in the other. Wording is read from the PDF text, so check tables and figures on the Pages view."), lt); }
+      lt.innerHTML = d.a; rt.innerHTML = d.b;
+    }).catch(() => { lt.textContent = "Could not compare these items."; });
+}
+
+function renderNsw() { const t = $("nswToggle"); t.textContent = "NSW: " + (S.nsw ? "On" : "Off"); t.classList.toggle("on", S.nsw); }
+$("nswToggle").onclick = () => { S.nsw = !S.nsw; try { localStorage.setItem("as3959_nsw", S.nsw ? "1" : "0"); } catch (e) {} render(); };
+function render() { renderNsw(); renderTabs(); renderGroups(); renderList(); renderBar(); renderPanes(); save(); }
+
+let searchTimer = null;
+$("search").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    const q = $("search").value.trim(); const ed = edition(S.ed);
+    if (!ed.available) return;
+    if (q.length < 2) { S.results = null; S.query = ""; render(); return; }
+    fetch("/api/search?ed=" + encodeURIComponent(S.ed) + "&q=" + encodeURIComponent(q)).then(r => r.json()).then(res => {
+      if ($("search").value.trim() !== q) return; S.results = res; S.query = q; render();
+    });
+  }, 200);
+});
+
+// ---- the user's own copies (sold version) ----
+let PRODUCT = { name: "AS 3959 Viewer", byo: false };
+let busy = false;
+function setupMsg(cls, text) { const m = el("div", "m " + cls, text); $("setupMsgs").appendChild(m); return m; }
+function anyLoaded() { return DATA && DATA.editions.some(e => e.available); }
+function renderLibrary(eds) {
+  const tb = $("libRows"); tb.innerHTML = "";
+  for (const e of eds) {
+    const tr = el("tr");
+    const c1 = el("td"); c1.appendChild(el("b", "", e.cite)); tr.appendChild(c1);
+    const c2 = el("td", e.loaded ? "ok" : "no", e.loaded ? "Added" : "Not added");
+    if (e.loaded) { if (e.note) c2.appendChild(el("span", "small", e.note)); if (e.original) c2.appendChild(el("span", "small", e.original));
+                    if (e.missing) c2.appendChild(el("span", "miss", "\u26a0 " + e.missing)); }
+    tr.appendChild(c2);
+    tr.appendChild(el("td", "", e.help));
+    const c4 = el("td", "act");
+    const add = el("button", "btn", e.loaded ? "Replace\u2026" : "Add\u2026"); add.onclick = () => $("files").click(); c4.appendChild(add);
+    if (e.loaded) {
+      const rm = el("button", "btn", "Remove"); rm.style.marginLeft = "6px";
+      rm.onclick = () => removeCopy(e); c4.appendChild(rm);
+    }
+    tr.appendChild(c4); tb.appendChild(tr);
+  }
+}
+function refreshAll(eds) {
+  renderLibrary(eds);
+  return fetch("/api/index").then(r => r.json()).then(d => {
+    DATA = d;
+    $("setupDone").disabled = !anyLoaded();
+    if (anyLoaded() && (!S.ed || !edition(S.ed) || !edition(S.ed).available)) setEdition(DATA.editions.find(e => e.available).id);
+    else if (S.ed && edition(S.ed)) { if (!edition(S.ed).available) setEdition(S.ed); else render(); }
+  });
+}
+function openSetup(first) {
+  $("setupTitle").textContent = first ? "Welcome to " + PRODUCT.name : "Your standards";
+  $("setupDone").textContent = first ? "Start" : "Close";
+  $("setupMsgs").innerHTML = "";
+  $("setup").hidden = false; updateLicLine();
+  fetch("/api/library").then(r => r.json()).then(d => { renderLibrary(d.editions); $("setupDone").disabled = !anyLoaded(); });
+}
+function addFiles(list) {
+  const files = Array.from(list).filter(f => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
+  if (busy) return;
+  if (!files.length) { setupMsg("bad", "Please choose PDF files."); return; }
+  busy = true; $("pick").disabled = true;
+  const wait = setupMsg("busy", "Reading " + (files.length === 1 ? "your copy" : files.length + " copies") + "\u2026 this can take up to a minute.");
+  const fd = new FormData(); for (const f of files) fd.append("files", f, f.name);
+  fetch("/api/library/add", { method: "POST", body: fd }).then(r => r.json()).then(d => {
+    wait.remove();
+    for (const r of d.results || []) {
+      setupMsg(r.ok ? "ok" : "bad", (r.ok ? "\u2713 " : "\u2717 ") + r.file + ": " + r.message);
+      if (r.warning) setupMsg("warn", "\u26a0 " + r.warning);
+    }
+    if (d.error) setupMsg("bad", d.error);
+    return refreshAll(d.editions);
+  }).catch(() => { wait.remove(); setupMsg("bad", "Something went wrong adding the file. Please try again."); })
+    .finally(() => { busy = false; $("pick").disabled = false; $("files").value = ""; });
+}
+function removeCopy(e) {
+  if (busy || !confirm("Remove your copy of " + e.cite + " from this program? (Your original PDF file is not touched.)")) return;
+  busy = true;
+  fetch("/api/library/remove", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ed: e.id }) })
+    .then(r => r.json()).then(d => { setupMsg("ok", e.cite + " removed."); return refreshAll(d.editions); })
+    .finally(() => { busy = false; });
+}
+// ---- licence (sold version) ----
+let LIC = null, licWaiter = null;
+function licText(d) {
+  if (!d.ok) return "Not licensed. " + (d.reason || "");
+  let t = "Licensed" + (d.key_hint ? " (key " + d.key_hint + ")" : "") + ".";
+  if (d.offline) t += " Working offline: connect to the internet within " + d.days_left + " day" + (d.days_left === 1 ? "" : "s") + " to keep it working.";
+  return t;
+}
+function showLicence(d, canCancel) {
+  $("licReason").textContent = d && d.has_key && d.reason && !d.ok ? d.reason
+    : PRODUCT.name + " needs a licence key. You only need to enter it once on this device.";
+  $("licMsg").innerHTML = ""; $("lkey").value = "";
+  $("licCancel").hidden = !canCancel;
+  $("lic").hidden = false; setTimeout(() => $("lkey").focus(), 50);
+}
+function ensureLicence() {
+  return fetch("/api/licence").then(r => r.json()).then(d => {
+    LIC = d; if (d.ok) return;
+    showLicence(d, false);
+    return new Promise(res => { licWaiter = res; });
+  });
+}
+function activate() {
+  const key = $("lkey").value.trim(); if (!key) return;
+  $("licGo").disabled = true; $("licMsg").innerHTML = "";
+  const m = el("div", "m busy", "Checking your key\u2026"); $("licMsg").appendChild(m);
+  fetch("/api/licence", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }) })
+    .then(r => r.json()).then(d => {
+      LIC = d; m.remove();
+      if (!d.ok) { $("licMsg").appendChild(el("div", "m bad", d.reason || "That key didn't work.")); return; }
+      $("lic").hidden = true; updateLicLine();
+      if (licWaiter) { const w = licWaiter; licWaiter = null; w(); }
+    }).catch(() => { m.remove(); $("licMsg").appendChild(el("div", "m bad", "Couldn't reach the licence server. Check the internet connection and try again.")); })
+    .finally(() => { $("licGo").disabled = false; });
+}
+function updateLicLine() {
+  if (!PRODUCT.byo || !LIC) return;
+  $("licLine").hidden = false; $("licText").textContent = licText(LIC);
+}
+$("licGo").onclick = activate;
+$("lkey").addEventListener("keydown", ev => { if (ev.key === "Enter") activate(); });
+$("licCancel").onclick = () => { $("lic").hidden = true; };
+$("licChange").onclick = () => showLicence(LIC, LIC && LIC.ok);
+// a long-running window re-checks every few hours; a lapsed licence locks it
+setInterval(() => {
+  if (!PRODUCT.byo) return;
+  fetch("/api/licence").then(r => r.json()).then(d => { LIC = d; updateLicLine(); if (!d.ok) showLicence(d, false); }).catch(() => {});
+}, 3 * 3600 * 1000);
+
+$("pick").onclick = () => $("files").click();
+$("files").onchange = () => addFiles($("files").files);
+$("manage").onclick = () => openSetup(false);
+$("setupDone").onclick = () => { if (anyLoaded()) $("setup").hidden = true; };
+const drop = $("drop");
+["dragenter", "dragover"].forEach(t => drop.addEventListener(t, ev => { ev.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => drop.addEventListener(t, ev => { ev.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", ev => addFiles(ev.dataTransfer.files));
+// dropping a file anywhere else must not open it in the window
+["dragover", "drop"].forEach(t => window.addEventListener(t, ev => ev.preventDefault()));
+
+window.BAL.setProgress((name, i, n) => {
+  const t = "Reading " + name + ": page " + i + " of " + n + "\u2026";
+  const b = document.getElementById("bootMsg"); if (b) b.textContent = t;
+  const busy = document.querySelector("#setupMsgs .m.busy"); if (busy) busy.textContent = t;
+});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+window.BAL.ready.finally(() => { document.getElementById("boot").hidden = true; });
+const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+if (/iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && !standalone)
+  document.getElementById("homeHint").hidden = false;
+fetch("/api/product").then(r => r.ok ? r.json() : PRODUCT).catch(() => PRODUCT).then(p => {
+  PRODUCT = p; $("appname").textContent = p.name; document.title = p.name;
+  if (p.byo) $("manage").hidden = false;
+  return (p.byo ? ensureLicence() : Promise.resolve()).then(() => fetch("/api/index"));
+}).then(r => r.json()).then(d => {
+  DATA = d; const last = restore();
+  if (!anyLoaded()) { S.ed = DATA.editions[0].id; renderTabs(); if (PRODUCT.byo) openSetup(true); return; }
+  const start = (last && edition(last.ed) && edition(last.ed).available) ? last.ed
+              : (edition("2018") && edition("2018").available ? "2018" : DATA.editions.find(e => e.available).id);
+  setEdition(start);
+  // optional link straight to an item: #ed=2018&g=BAL-29&n=7.5.3&cmp=BAL-40&view=diff
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("ed") && edition(h.get("ed")) && edition(h.get("ed")).available) {
+    setEdition(h.get("ed")); const ed = edition(S.ed);
+    if (h.get("g") && ed.groups.some(g => g.id === h.get("g"))) S.group = h.get("g");
+    if (h.get("n")) { const hit = groupCids(ed, S.group).find(r => ed.clauses[r.cid].num === h.get("n") || ed.clauses[r.cid].ckey === h.get("n")); if (hit) S.cid = hit.cid; }
+    if (S.cid && h.get("cmp")) { const ce = edition(h.get("cmpEd") || S.ed); if (ce && ce.available) S.cmp = { ed: ce.id, group: h.get("cmp"), cid: findMatch(ed, S.cid, ce, h.get("cmp")) }; }
+    if (["diff", "summary"].includes(h.get("view"))) S.view = h.get("view");
+    render(); return;
+  }
+  if (last && last.ed === start) {
+    const ed = edition(start);
+    if (ed.groups.some(g => g.id === last.group)) S.group = last.group;
+    if (last.cid && ed.clauses[last.cid] && ed.clauses[last.cid].group === S.group) S.cid = last.cid;
+    render();
+  }
+});
+window.addEventListener('hashchange', () => location.reload());
+</script>
+</body>
+</html>

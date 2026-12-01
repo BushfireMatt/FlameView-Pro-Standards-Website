@@ -1,0 +1,225 @@
+{
+  "_about": "NSW variations to AS 3959 shown as flags in the viewer. Edit the wording here, then run: python build_index.py. 'clauses' matches a clause and all its sub-clauses. 'mentions' flags any clause in the listed groups whose text contains that word. First matching rule wins. 'quiet': true shows the note when the clause is open but no badge in the list. 'use' (NSW switch on) shows that clause number in place of the matched clause, keeping any sub-clause tail (5.7.3 -> 7.7.3). 'deleted' marks a clause NSW removes. 'group_notes' show as a banner over a whole BAL list when the NSW switch is on.",
+  "source": "PBP 2019 section 7.5.2",
+  "editions": {
+    "2018": [
+      {
+        "clauses": [
+          "3.10"
+        ],
+        "kind": "varied",
+        "text": "Deleted in NSW. Any sarking used for BAL-12.5, BAL-19, BAL-29 or BAL-40 must be non-combustible, or comply with AS/NZS 4200.1, be installed on the outside of the frame and have a flammability index of not more than 5 (AS 1530.2).",
+        "ref": "PBP 2019 section 7.5.2",
+        "deleted": true
+      },
+      {
+        "clauses": [
+          "5.2",
+          "6.2"
+        ],
+        "kind": "varied",
+        "text": "Replaced in NSW by Clause 7.2 (the BAL-29 sub-floor supports clause), except that any wall enclosing the subfloor space need only meet the wall requirements for this BAL.",
+        "ref": "PBP 2019 section 7.5.2",
+        "use": "7.2"
+      },
+      {
+        "clauses": [
+          "5.7",
+          "6.7"
+        ],
+        "kind": "varied",
+        "text": "Replaced in NSW by Clause 7.7 (the BAL-29 verandas, decks, steps and landings clause), except that any wall enclosing the subfloor space need only meet the wall requirements for this BAL.",
+        "ref": "PBP 2019 section 7.5.2",
+        "use": "7.7"
+      },
+      {
+        "clauses": [
+          "8.6.6"
+        ],
+        "kind": "varied",
+        "text": "In NSW, fascias and bargeboards at BAL-40 must comply with Clause 8.4.1(b) or Clause 8.6.6.",
+        "ref": "PBP 2019 section 7.5.2"
+      },
+      {
+        "clauses": [
+          "8.4.1"
+        ],
+        "kind": "related",
+        "text": "In NSW, fascias and bargeboards at BAL-40 must comply with Clause 8.4.1(b) or Clause 8.6.6.",
+        "ref": "PBP 2019 section 7.5.2"
+      },
+      {
+        "clauses": [
+          "7.7"
+        ],
+        "kind": "related",
+        "text": "In NSW this clause also applies at BAL-12.5 and BAL-19, in place of Clauses 5.7 and 6.7. A wall enclosing the subfloor space need only meet the wall requirements for the BAL of the building.",
+        "ref": "PBP 2019 section 7.5.2"
+      },
+      {
+        "clauses": [
+          "7.2"
+        ],
+        "kind": "related",
+        "text": "In NSW this clause also applies at BAL-12.5 and BAL-19, in place of Clauses 5.2 and 6.2. A wall enclosing the subfloor space need only meet the wall requirements for the BAL of the building.",
+        "ref": "PBP 2019 section 7.5.2"
+      },
+      {
+        "clauses": [
+          "9.1"
+        ],
+        "kind": "varied",
+        "text": "Section 9 is not adopted in NSW as a Deemed-to-Satisfy solution for BAL-FZ. It is still used as the basis for a performance solution.",
+        "ref": "PBP 2019 section 7.5.3"
+      },
+      {
+        "clauses": [
+          "9.2",
+          "9.3",
+          "9.4",
+          "9.5",
+          "9.6",
+          "9.7",
+          "9.8"
+        ],
+        "kind": "varied",
+        "quiet": true,
+        "text": "Section 9 is not adopted in NSW as a Deemed-to-Satisfy solution for BAL-FZ. It is still used as the basis for a performance solution.",
+        "ref": "PBP 2019 section 7.5.3"
+      },
+      {
+        "clauses": [
+          "3.8"
+        ],
+        "kind": "related",
+        "text": "For BAL-40 and BAL-FZ, PBP limits flaming of systems tested to AS 1530.8.1 and AS 1530.8.2. Read section 7.5.4 with this clause.",
+        "ref": "PBP 2019 section 7.5.4"
+      },
+      {
+        "mentions": "sarking",
+        "groups": [
+          "BAL-12.5",
+          "BAL-19",
+          "BAL-29",
+          "BAL-40"
+        ],
+        "kind": "related",
+        "text": "This clause mentions sarking. In NSW Clause 3.10 is deleted and replaced: sarking must be non-combustible, or comply with AS/NZS 4200.1, be installed on the outside of the frame and have a flammability index of not more than 5 (AS 1530.2).",
+        "ref": "PBP 2019 section 7.5.2"
+      }
+    ],
+    "2009": [
+      {
+        "clauses": [
+          "3.10"
+        ],
+        "kind": "varied",
+        "text": "Additional NSW requirement: any sarking used for BAL-12.5, BAL-19, BAL-29 or BAL-40 must be non-combustible; or breather-type sarking complying with AS/NZS 4200.1 with a flammability index of not more than 5 (AS 1530.2), sarked on the outside of the frame; or an insulation material conforming to the Australian Standard for that material.",
+        "ref": "PBP 2006 Addendum: Appendix 3 (2010), A3.7"
+      },
+      {
+        "clauses": [
+          "5.2",
+          "6.2"
+        ],
+        "kind": "varied",
+        "text": "Replaced in NSW by the provisions of Clause 7.2 (the BAL-29 subfloor supports clause). Where the clause refers to an enclosing wall, read it as a wall complying with Clause 5.4 or 6.4 as appropriate.",
+        "ref": "PBP 2006 Addendum: Appendix 3 (2010), A3.7",
+        "use": "7.2"
+      },
+      {
+        "clauses": [
+          "5.3",
+          "6.3"
+        ],
+        "kind": "varied",
+        "text": "Replaced in NSW by the provisions of Clause 7.3 (the BAL-29 floors clause). Where the clause refers to an enclosing wall, read it as a wall complying with Clause 5.4 or 6.4 as appropriate.",
+        "ref": "PBP 2006 Addendum: Appendix 3 (2010), A3.7",
+        "use": "7.3"
+      },
+      {
+        "clauses": [
+          "5.7",
+          "6.7"
+        ],
+        "kind": "varied",
+        "text": "Replaced in NSW by the provisions of Clause 7.7 (the BAL-29 verandas, decks, steps, ramps and landings clause). Where the clause refers to an enclosing wall, read it as a wall complying with Clause 5.4 or 6.4 as appropriate.",
+        "ref": "PBP 2006 Addendum: Appendix 3 (2010), A3.7",
+        "use": "7.7"
+      },
+      {
+        "clauses": [
+          "7.2"
+        ],
+        "kind": "related",
+        "text": "In NSW this clause also applies at BAL-12.5 and BAL-19, in place of Clauses 5.2 and 6.2.",
+        "ref": "PBP 2006 Addendum: Appendix 3 (2010), A3.7"
+      },
+      {
+        "clauses": [
+          "7.3"
+        ],
+        "kind": "related",
+        "text": "In NSW this clause also applies at BAL-12.5 and BAL-19, in place of Clauses 5.3 and 6.3.",
+        "ref": "PBP 2006 Addendum: Appendix 3 (2010), A3.7"
+      },
+      {
+        "clauses": [
+          "7.7"
+        ],
+        "kind": "related",
+        "text": "In NSW this clause also applies at BAL-12.5 and BAL-19, in place of Clauses 5.7 and 6.7.",
+        "ref": "PBP 2006 Addendum: Appendix 3 (2010), A3.7"
+      },
+      {
+        "clauses": [
+          "9.1"
+        ],
+        "kind": "varied",
+        "text": "Section 9 is excluded in NSW as a deemed-to-satisfy solution. BAL-FZ needs an Alternative Solution; AS 3959 can be used as a guide.",
+        "ref": "PBP 2006 Addendum: Appendix 3 (2010), A3.4(c) and A3.6"
+      },
+      {
+        "clauses": [
+          "9.2",
+          "9.3",
+          "9.4",
+          "9.5",
+          "9.6",
+          "9.7",
+          "9.8"
+        ],
+        "kind": "varied",
+        "quiet": true,
+        "text": "Section 9 is excluded in NSW as a deemed-to-satisfy solution. BAL-FZ needs an Alternative Solution; AS 3959 can be used as a guide.",
+        "ref": "PBP 2006 Addendum: Appendix 3 (2010), A3.4(c) and A3.6"
+      },
+      {
+        "mentions": "sarking",
+        "groups": [
+          "BAL-12.5",
+          "BAL-19",
+          "BAL-29",
+          "BAL-40"
+        ],
+        "kind": "related",
+        "text": "This clause mentions sarking. In NSW any sarking used for BAL-12.5, BAL-19, BAL-29 or BAL-40 must be non-combustible; or breather-type sarking complying with AS/NZS 4200.1 with a flammability index of not more than 5 (AS 1530.2), sarked on the outside of the frame; or an insulation material conforming to the Australian Standard for that material.",
+        "ref": "PBP 2006 Addendum: Appendix 3 (2010), A3.7"
+      }
+    ]
+  },
+  "group_notes": {
+    "2018": {
+      "BAL-FZ": {
+        "text": "Section 9 is not adopted in NSW as a Deemed-to-Satisfy solution for BAL-FZ. It is still used as the basis for a performance solution.",
+        "ref": "PBP 2019 section 7.5.2"
+      }
+    },
+    "2009": {
+      "BAL-FZ": {
+        "text": "Section 9 is excluded in NSW as a deemed-to-satisfy solution. BAL-FZ needs an Alternative Solution; AS 3959 can be used as a guide.",
+        "ref": "PBP 2006 Addendum: Appendix 3 (2010), A3.4(c) and A3.6"
+      }
+    }
+  }
+}

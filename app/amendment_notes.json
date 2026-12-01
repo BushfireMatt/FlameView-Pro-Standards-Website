@@ -1,0 +1,299 @@
+{
+  "_about": "Amendment notes shown in the viewer. Edit the wording here, then run: python build_index.py. 2018: the viewer shows the free Amendment 1 copy, so the notes say what Amendment 2 changes (from comparing Matt's licensed Amendment 2 copy, Sections 3 and 5-9 only). 2009: the viewer shows the Amendment 3 copy, so the notes say what Amendment 3 changed and what it said before (from comparing Matt's 'Amm 1 and 2' copy with the Amendment 3 copy). For 2009, 'margin_marks' also lists every clause the Standard marks A1/A2/A3 in its margin; no earlier wording is held for Amendments 1 and 2. Comparisons made 25/11/2026. Changes that are wording only are not described. The notes are summaries, not the Standard's wording. 1999: only the Amendment 1 and 2 copy is held, so the notes come from the margin marks only. 2025 draft: the notes say how each draft clause differs from AS 3959:2018 (Amendment 1 copy plus the Amendment 2 changes); wording-only changes are left out.",
+  "editions": {
+    "2018": {
+      "badge": "A2",
+      "heading": "Changed by Amendment 2.",
+      "ref": "AS 3959:2018 Amendment 2 (compared with licensed copy 25/11/2026)",
+      "tail": "This viewer shows the Amendment 1 wording.",
+      "notes": {
+        "3.8": "Elements or systems tested to AS 1530.8.1-2007 before this Standard was issued are accepted if tested with Crib Class A, B or C. Amendment 1 says Crib Class A only.",
+        "5.2": "New requirement. Where the subfloor space is unenclosed, support posts, columns, stumps, piers and poles must be non-combustible, bushfire-resisting timber (Appendix F), a timber species in Appendix E Paragraph E1, or a combination of these. The commentary about storing combustibles under the floor becomes a 'should not be stored' statement.",
+        "5.4.1": "Steel sheeting is added as an allowed cladding for the lower wall (item (c)(v)). The combination item becomes (c)(vi).",
+        "5.5.3": "Commentary only. The note about screening windows to protect annealed glass from radiant heat, and allowing internal screens where screening is only for embers, is removed. The clause requirements are unchanged.",
+        "5.5.4": "The glazing item now reads 'where doors incorporate glazing'. Otherwise wording only.",
+        "6.2": "New requirement. Where the subfloor space is unenclosed, support posts, columns, stumps, piers and poles must be non-combustible, bushfire-resisting timber (Appendix F), a timber species in Appendix E Paragraph E1, or a combination of these. The commentary about storing combustibles under the floor becomes a 'should not be stored' statement.",
+        "6.4.1": "Steel sheeting is added as an allowed cladding for the lower wall (item (c)(v)). The combination item becomes (c)(vi).",
+        "6.6.6": "Joints in eaves linings, fascias and gables SHALL be sealed (e.g. plastic joining strips or timber storm moulds). Amendment 1 says they MAY be sealed.",
+        "7.5.6": "New item (d): if minor parts within the door's edge mechanisms are combustible, they must be shielded by non-combustible parts of the door assembly (in Amendment 1 this is only commentary). Guide tracks now only exempt the OUTER edge gap from protection. Ventilation slots become item (e).",
+        "8.4.1": "Cladding item (b)(ii) reads 'steel' instead of 'steel sheeting'.",
+        "8.5.3": "Seals and weather strips are to jambs, heads and sills or thresholds (Amendment 1 says stiles). Otherwise wording only.",
+        "8.5.4": "Weather strips, draught excluders or draught seals must be installed to jambs, heads and sills or thresholds. Amendment 1 says only that they shall be installed. 'Stiles' becomes 'jambs'.",
+        "8.5.5": "New line: weather strips, draught excluders or draught seals shall be installed to jambs, heads and sills or thresholds. 'Stiles' becomes 'jambs'.",
+        "8.5.6": "New item (d): if minor parts within the door's edge mechanisms are combustible, they must be shielded by non-combustible parts of the door assembly (in Amendment 1 this is only commentary). Ventilation slots become item (e)."
+      },
+      "if_included": {
+        "tail": "Your copy includes this change."
+      },
+      "if_missing": {
+        "tail": "Your copy shows the wording before Amendment 2."
+      }
+    },
+    "2009": {
+      "badge": "A3",
+      "heading": "Changed by Amendment 3 (November 2011).",
+      "ref": "Compared with the Amendment 1 and 2 copy, 25/11/2026",
+      "tail": "This viewer shows the Amendment 3 wording.",
+      "margin_marks": {
+        "A1": "Amendment 1 (November 2009)",
+        "A2": "Amendment 2 (February 2011)",
+        "A3": "Amendment 3 (November 2011)"
+      },
+      "notes": {
+        "1.2.1": "The performance objective is reworded. Before: reduce the risk of ignition while the fire front passes. Now: reduce the risk of ignition appropriate to (a) the potential for ignition from embers, radiant heat or flame, and (b) the intensity of the bushfire attack on the building.",
+        "1.4": "Referenced documents added: AS 1445 (76 mm corrugated steel sheet), AS 3999 (bulk insulation installation), AS/NZS 4859.1 (thermal insulation materials) and AS/NZS 2588 (gypsum plasterboard). These support the new Appendix I roof systems.",
+        "1.5.4": "Bushfire-resisting timber now covers timber in solid, laminated or reconstituted form.",
+        "1.5.13": "New definition 1.5.13A Fire-resistant sealant: a sealant with an FRL of at least -/60/- when tested as a concrete joint system (openings at least 20 mm wide and 1 m long) to AS 1530.4.",
+        "3.1": "The note saying other Standards apply where this Standard gives no construction requirement is deleted.",
+        "3.6": "Figure 3.2: a draught excluder is needed only where the gap to the sill is greater than 3 mm. Before, the figure showed an \"approved\" draught excluder with no gap condition.",
+        "3.8": "Where a tested element is used without ember screening, the screening of openable parts still applies to windows only. Before: windows or doors.",
+        "3.9": "New note: where double-glazed units are used, the glazing requirements apply to the external face of the window assembly only.",
+        "5.1": "The note saying other Standards apply where this Standard gives no construction requirement is deleted.",
+        "6.1": "The note saying other Standards apply where this Standard gives no construction requirement is deleted.",
+        "7.1": "The note saying other Standards apply where this Standard gives no construction requirement is deleted.",
+        "8.1": "The note saying other Standards apply where this Standard gives no construction requirement is deleted.",
+        "9.1": "The note saying other Standards apply where this Standard gives no construction requirement is deleted. New statement: the Appendix I roof systems are the result of AS 1530.8.2 testing and are deemed to satisfy this Standard.",
+        "5.4.1": "The non-combustible wall list is rewritten, with a 90 mm minimum thickness: (a) full masonry or masonry veneer with an outer leaf of clay, concrete, calcium silicate or natural stone; (b) precast or in situ concrete or aerated concrete; (c) earth wall including mud brick. Before: a looser list that included \"panel walls\" and rammed earth. \"Fibre-cement external cladding\" becomes \"fibre-cement\".",
+        "6.4.1": "The non-combustible wall list is rewritten, with a 90 mm minimum thickness: (a) full masonry or masonry veneer with an outer leaf of clay, concrete, calcium silicate or natural stone; (b) precast or in situ concrete or aerated concrete; (c) earth wall including mud brick. Before: a looser list that included \"panel walls\" and rammed earth. \"Fibre-cement external cladding\" becomes \"fibre-cement\".",
+        "7.4.1": "The non-combustible wall list is rewritten, with a 90 mm minimum thickness: (a) full masonry or masonry veneer with an outer leaf of clay, concrete, calcium silicate or natural stone; (b) precast or in situ concrete or aerated concrete; (c) earth wall including mud brick. Before: a looser list that included \"panel walls\" and rammed earth. \"Steel sheet\" becomes \"steel sheeting\".",
+        "8.4.1": "The non-combustible wall list is rewritten, with a 90 mm minimum thickness: (a) full masonry or masonry veneer with an outer leaf of clay, concrete, calcium silicate or natural stone; (b) precast or in situ concrete or aerated concrete; (c) earth wall including mud brick. Before: a looser list that included \"panel walls\" and rammed earth. \"Fibre-cement external cladding\" becomes \"fibre-cement\".",
+        "9.4.1": "The non-combustible wall list is rewritten, with a 90 mm minimum thickness: (a) full masonry or masonry veneer with an outer leaf of clay, concrete, calcium silicate or natural stone; (b) precast or in situ concrete or aerated concrete; (c) earth wall including mud brick. Before: a looser list that included \"panel walls\" and rammed earth.",
+        "5.4.3": "Vents and weepholes are exempt from screening where their APERTURE is less than 3 mm. Before: where they were less than 3 mm.",
+        "6.4.3": "Vents and weepholes are exempt from screening where their APERTURE is less than 3 mm. Before: where they were less than 3 mm.",
+        "7.4.3": "Vents and weepholes are exempt from screening where their aperture is less than 3 mm, or where they are in an external wall of a subfloor space (new exemption).",
+        "8.4.3": "Screens may now also be aluminium (before: corrosion-resistant steel or bronze only). Vents and weepholes are exempt where their aperture is less than 3 mm, or where they are in an external wall of a subfloor space (new exemption).",
+        "5.5.3": "Door panels: solid timber doors now include laminated or reconstituted timber.",
+        "6.5.2": "\"Such as masonry sills\" is added to the elements that trigger the 400 mm zone. Otherwise wording only.",
+        "6.5.3": "Door panels: solid timber doors now include laminated or reconstituted timber. The door frame material rule now applies only to the PART of the frame within the 400 mm zone. Before: the whole frame.",
+        "7.5.2": "New note: with double-glazed units, the glazing requirements apply to the external face only. \"The frame and the sash\" becomes \"the frame and any sash\".",
+        "7.5.3": "Door panels: solid timber doors now include laminated or reconstituted timber. New note: with double-glazed units, the glazing requirements apply to the external face only. Items renumbered.",
+        "8.5.2": "New note: with double-glazed units, the glazing requirements apply to the external face only.",
+        "8.5.3": "New note: with double-glazed units, the glazing requirements apply to the external face only.",
+        "8.5.4": "Doors must be COMPLETELY protected by a bushfire shutter. Before: protected.",
+        "5.6.5": "Evaporative cooler butterfly closers must be non-combustible and fitted as close as practicable to the roof level. Before: butterfly closers at or near the ceiling level.",
+        "6.6.5": "Evaporative cooler butterfly closers must be non-combustible and fitted as close as practicable to the roof level. Before: butterfly closers at or near the ceiling level.",
+        "7.6.5": "Roof penetrations are to be \"sealed\" (before: \"flashed\"). Roof lights and skylights: the external single plane glazed element needs ember guards where the pitch of the GLAZED ELEMENT is 18 degrees or less. Before: where the roof pitch was less than 18 degrees. Evaporative cooler butterfly closers must be non-combustible and fitted as close as practicable to the roof level. Before: butterfly closers at or near the ceiling level. Old item (h) is deleted (merged into (f)).",
+        "8.6.5": "Roof penetrations are to be \"sealed\" (before: \"flashed\"). Old item (d) is deleted. It required ember guards on roof lights in roofs pitched under 18 degrees.",
+        "9.6.1": "Old item (a), which required the roof system to comply with AS 1530.8.2 when tested from outside, is deleted. In its place: Appendix I gives two deemed-to-satisfy roof systems, and any system meeting AS 1530.8.2 may still be used. Pipes and conduits through the roof covering must comply with AS 1530.8.2. Before: metal, excluding aluminium.",
+        "9.6.3": "Roof lights and roof ventilators must be systems complying with AS 1530.8.2 when tested from outside with the Appendix I deemed-to-satisfy roof. Before: AS 1530.8.2 OR an FRL of 30/30/30 or -/30/30 (that option is removed). Roof lights and ventilators are taken out of the general penetrations list in item (a).",
+        "E1": "Now covers timber in solid, laminated or reconstituted form, and applies to Sections 5, 6 AND 7. Before: Sections 5 and 6.",
+        "F1": "Bushfire-resisting timber now covers timber in solid, laminated or reconstituted form.",
+        "I1": "Appendix I (generic roof systems) is new in Amendment 3.",
+        "I2": "Appendix I (generic roof systems) is new in Amendment 3.",
+        "I3": "Appendix I (generic roof systems) is new in Amendment 3."
+      },
+      "if_included": {
+        "tail": "Your copy shows the Amendment 3 wording."
+      },
+      "if_missing": {
+        "heading": "Later changed by Amendment 3 (November 2011).",
+        "tail": "Your copy shows the wording before Amendment 3."
+      }
+    },
+    "1999": {
+      "badge": "",
+      "heading": "",
+      "ref": "Read from the margin marks and Preface, 25/11/2026",
+      "tail": "The earlier wording is not held. This viewer shows the Amendment 1 and 2 wording.",
+      "margin_marks": {
+        "A1": "Amendment 1 (December 2000)",
+        "A2": "Amendment 2 (June 2001)"
+      },
+      "notes": {
+        "3.3.3": {
+          "badge": "A1",
+          "text": "Amendment 1 marks this Level 3 construction clause. Amendment 1 also marks Clause 3.2, which lists Level 3 construction for the category of extreme bushfire attack, and every other Level 3 clause in Section 3. So Level 3 construction appears to have come in with Amendment 1."
+        },
+        "3.4.3": {
+          "badge": "A1",
+          "text": "Amendment 1 marks this Level 3 construction clause. Amendment 1 also marks Clause 3.2, which lists Level 3 construction for the category of extreme bushfire attack, and every other Level 3 clause in Section 3. So Level 3 construction appears to have come in with Amendment 1."
+        },
+        "3.5.3": {
+          "badge": "A1",
+          "text": "Amendment 1 marks this Level 3 construction clause. Amendment 1 also marks Clause 3.2, which lists Level 3 construction for the category of extreme bushfire attack, and every other Level 3 clause in Section 3. So Level 3 construction appears to have come in with Amendment 1."
+        },
+        "3.6.3": {
+          "badge": "A1",
+          "text": "Amendment 1 marks this Level 3 construction clause. Amendment 1 also marks Clause 3.2, which lists Level 3 construction for the category of extreme bushfire attack, and every other Level 3 clause in Section 3. So Level 3 construction appears to have come in with Amendment 1."
+        },
+        "3.7.3": {
+          "badge": "A1",
+          "text": "Amendment 1 marks this Level 3 construction clause. Amendment 1 also marks Clause 3.2, which lists Level 3 construction for the category of extreme bushfire attack, and every other Level 3 clause in Section 3. So Level 3 construction appears to have come in with Amendment 1."
+        },
+        "3.8.3": {
+          "badge": "A1",
+          "text": "Amendment 1 marks this Level 3 construction clause. Amendment 1 also marks Clause 3.2, which lists Level 3 construction for the category of extreme bushfire attack, and every other Level 3 clause in Section 3. So Level 3 construction appears to have come in with Amendment 1."
+        },
+        "3.9.3": {
+          "badge": "A1",
+          "text": "Amendment 1 marks this Level 3 construction clause. Amendment 1 also marks Clause 3.2, which lists Level 3 construction for the category of extreme bushfire attack, and every other Level 3 clause in Section 3. So Level 3 construction appears to have come in with Amendment 1."
+        },
+        "3.10.3": {
+          "badge": "A1",
+          "text": "Amendment 1 marks this Level 3 construction clause. Amendment 1 also marks Clause 3.2, which lists Level 3 construction for the category of extreme bushfire attack, and every other Level 3 clause in Section 3. So Level 3 construction appears to have come in with Amendment 1."
+        },
+        "3.11.3": {
+          "badge": "A1",
+          "text": "Amendment 1 marks this Level 3 construction clause. Amendment 1 also marks Clause 3.2, which lists Level 3 construction for the category of extreme bushfire attack, and every other Level 3 clause in Section 3. So Level 3 construction appears to have come in with Amendment 1."
+        },
+        "3.12.3": {
+          "badge": "A1",
+          "text": "Amendment 1 marks this Level 3 construction clause. Amendment 1 also marks Clause 3.2, which lists Level 3 construction for the category of extreme bushfire attack, and every other Level 3 clause in Section 3. So Level 3 construction appears to have come in with Amendment 1."
+        },
+        "3.13.3": {
+          "badge": "A1",
+          "text": "Amendment 1 marks this Level 3 construction clause. Amendment 1 also marks Clause 3.2, which lists Level 3 construction for the category of extreme bushfire attack, and every other Level 3 clause in Section 3. So Level 3 construction appears to have come in with Amendment 1."
+        },
+        "3.14.3": {
+          "badge": "A1",
+          "text": "Amendment 1 marks this Level 3 construction clause. Amendment 1 also marks Clause 3.2, which lists Level 3 construction for the category of extreme bushfire attack, and every other Level 3 clause in Section 3. So Level 3 construction appears to have come in with Amendment 1."
+        },
+        "3.2": {
+          "badge": "A1",
+          "text": "Amendment 1 marks this clause, which now gives three levels of construction, including Level 3 for the category of extreme bushfire attack. Every Level 3 clause in Section 3 carries the same mark, so Level 3 construction appears to have come in with Amendment 1."
+        },
+        "1.5.6": {
+          "badge": "A2",
+          "text": "Amendment 2 marks this definition. The Preface says Amendment 2 dealt with the requirements for fire-retardant-treated timber. The definition now relies on AS/NZS 3837 (heat release) testing after ASTM D 2898 Method B weathering."
+        },
+        "1.4": {
+          "badge": "A2",
+          "text": "Amendment 2 marks the AS/NZS 1530.3 and AS/NZS 3837 entries. These are the tests used by the fire-retardant-treated timber definition in Clause 1.5.6."
+        }
+      },
+      "if_included": {
+        "tail": "The earlier wording is not held."
+      }
+    },
+    "2025": {
+      "badge": "Changed",
+      "heading": "Changed from AS 3959:2018.",
+      "ref": "Compared with AS 3959:2018 incl. Amendment 2, 25/11/2026",
+      "tail": "Draft for public comment only; it may change before it is published.",
+      "notes": {
+        "A.1": "Worked example now picks the table by state (Western Australia, using Table A.1) rather than by FDI. 2018: inputs listed a relevant FDI of 80 and used Table A1 for FDI 80. Other inputs (1 090 K, downslope >0 to 5 degrees, forest, 40 m) unchanged.",
+        "A.2": "Table A.1 is now the South Australia and Western Australia table and adds a separate row for >10 to 20 degrees upslope with shorter distances (e.g. forest BAL-FZ <11 m, BAL-40 11 to <15 m, BAL-29 15 to <21 m, BAL-19 21 to <30 m, BAL-12.5 30 to <100 m). The old 'all upslopes and flat land' row now covers flat land to 10 degrees upslope only, with the same distances. New Figure A.1 shows different BALs on one site (dwelling at 40 m BAL-19, open deck at 35 m BAL-29, shed more than 6 m away with no requirement). 2018: one row for all upslopes and flat land.",
+        "B.1": "Method 2 now applies where the effective slope under the vegetation is no more than 30 degrees downslope or 10 degrees upslope. 2018: 15 degrees upslope. The 20 degree limit for the slope between site and vegetation is unchanged.",
+        "B.2": "New Item (c): for shrubland, scrub, Mallee/Mulga and Tussock Moorland, use the wind speed in Table B.1 (45 km/h). Table B.1 now ties FDI to jurisdiction: 100 for Vic, ACT and NSW; 80 for SA and WA; 50 for Tasmania and Alpine; 40 for Qld and NT. Effective slope inputs now treat upslopes >10 degrees as 10 degrees and flat to 10 degrees upslope as 0 degrees. 2018: all upslopes and flat land were modelled as 0 degrees.",
+        "B.4": "Effective slope is now determined over the distance within 150 m of the site. Where several slopes occur, use the slope ranges in Table B.1; where the slope is consistent over the 150 m, use that slope. Commentary adds that upslope effective slope is limited to about 10 degrees (Kataburn model, Sullivan et al. 2014). 2018: simply referred to Clause 2.2.5.",
+        "B.7": "Table B.3 is split: B.3(a) for all states apart from NSW and new B.3(b) for NSW. NSW fuel loads (understorey/total t/ha): forest 22/36.1, woodland incl. mallee 10.5/20.2, shrubland 15/15 (1.5 m), scrub 36.9/36.9 (3 m), new arid scrublands 6.2/6.2 (1.5 m), new freshwater wetlands 4.4/4.4 (1 m), rainforest 10/13.2, new alpine complex 5.8/5.8 (1 m, grassland model), grassland 6/6. The shrubland, scrub and Mallee/Mulga rate of spread coefficient is 0.023 (2018: 0.029), so their rate of spread is about 20% lower. Slope correction now uses R × 2^(slope/10) downslope (2018: exp(0.069 slope), nearly the same value) and a new upslope form that appears to be R × [2 × 2^(−slope/10) − 1], capped at 10 degrees upslope (2018: 15 degrees); check the published text, as the upslope equation is garbled in extraction.",
+        "G.1": "Table G.1 (typical radiant heat intensities for pain and ignition) moved here from 2018 Clause G2. Values unchanged.",
+        "G.2": "BAL explanations moved here from 2018 Clause G3 and are now presented as the current explanation (2018: described as the 2009 edition's explanation). New note under BAL-LOW that many jurisdictions do not permit building at this level in a designated bushfire-prone area; refer to the relevant authority.",
+        "H.2": "Steel counter battens must now be fixed through the plywood to the roof framing. 2018: fixed through the plywood only.",
+        "H.3": "Membrane may now be 15 mm tongue and groove plywood or oriented strand board (2018: plywood only, described as continuous). Steel top hat battens now specified as nominally 40 mm high, 32 mm head, 14 mm flanges, 0.55 mm thick, and battens are fixed through the plywood to the roof framing. Glasswool blanket now minimum 80 mm thick and density not less than 10.8 kg/m3. 2018: 75 mm and 11 kg/m3. R1.8 unchanged.",
+        "1": "Section 1 restructured: objective and application now sit in 1.1 Scope, definitions move from 2018 Clause 1.5 to 1.3, and the 2018 Clause 1.7 list of BALs is gone. See the subclause notes for the changes that matter.",
+        "1.1": "Scope now also holds the objective (2018 Clause 1.2) and the application to BAL-LOW to BAL-FZ sites (2018 Clause 1.3). Removed from 2018: the statement that there is no guarantee a building will survive a bushfire, and the notes that the measures apply to any building class, that smoke infiltration is not addressed, and that water, access, landscaping and maintenance are outside scope.",
+        "1.2": "Normative references now add AS/NZS 4645.1 and AS/NZS 5601.1 (gas), and ISO 11357 and ASTM D3418 (melting point of polymers, used for the new low temperature melting polymer definition). AS 1684 (series) and the NCC are no longer listed. Moved from 2018 Clause 1.4.",
+        "1.3": "Definitions moved from 2018 Clause 1.5, and NCC definitions now also apply. New terms: allotment; low temperature melting polymer/plastic (melting temperature of 300°C or less when tested to ASTM D3418 or ISO 11357, even if non-flammable); may; open deck (a deck with no external wall or roof). Effective slope is now the slope under the classified vegetation that significantly affects rate of spread, within 150 m of the site. 2018: the slope that most influences the bushfire attack. Overstorey and understorey are now fuel terms: overstorey fuel is the tallest stratum and may include intermediate forest layers; understorey fuel covers surface, near-surface and elevated fuels and bark, but not coarse woody debris over 6 mm. 2018: canopy, and vegetation beneath the canopy.",
+        "1.4": "Moved from 2018 Clause 1.6. Same process and Figure 1.1 flow chart.",
+        "2": "Method 1 now uses state and region tables (Tables 2.4 to 2.9) instead of FDI tables, adds a separate band for upslopes over 10° to 20°, and changes the exclusions. See the subclause notes.",
+        "2.1": "A BAL applies to the entire building. An adjacent building on the same allotment within 6.0 m must be built to its determined BAL. 2018: the BAL applied to the building and to any attached or adjacent structures within 6 m. The Method 1 flow diagram is now Figure 2.5 (2018: Appendix C).",
+        "2.2": "Method 1 now selects a state or region table rather than an FDI. A new upslope band (over 10° to 20°) gives shorter distances than flat land. NSW gets one new table with its own distances. New exclusions for grassland over 50 m away and for narrow windbreaks, and banana plantations are dropped from the low threat list. Effective slope must be measured within 150 m of the site. See 2.2.1 to 2.2.7.",
+        "2.2.1": "The BAL must now be assessed for each potential direction of bushfire approach. Step 1 now picks a state table, not an FDI. The step list still cites only Tables 2.4 to 2.7, although the tables run to 2.9.",
+        "2.2.2": "Step 1 now picks a state or region table, not an FDI. Table 2.1: ACT and Victoria (non-alpine) use Table 2.4 (same values as 2018 FDI 100); NSW (non-alpine) uses new Table 2.5; Qld and NT use Table 2.6 (same as FDI 40); SA and WA use Table 2.7 (same as FDI 80); Tasmania uses Table 2.8 (same as FDI 50); NSW and Victorian alpine areas use Table 2.9 (FDI 50 values). 2018: NSW used FDI 100 in Greater Hunter, Greater Sydney, Illawarra/Shoalhaven, Far South Coast and Southern Ranges, and FDI 80 elsewhere. New notes say to check regional variations with the state authorities (NSW variations on the RFS website) and that variations should consider an annual exceedance probability of not more than 1:100 years, or 1:200 years for a Class 9 building.",
+        "2.2.3": "New exclusion for grassland more than 50 m from the site. Windbreaks are now a separate exclusion: a single row of trees, or rows with a combined width of no more than 10 m, and not within 20 m of the building or of other classifiable vegetation. 2018: any windbreak (a single row of trees) was low threat. Banana plantations are no longer listed as low threat, and golf courses are now limited to fairways. The commentary now says to look at vegetation out to at least 150 m (2018: beyond 100 m).",
+        "2.2.5": "Effective slope must now be measured within 150 m of the site, and Method 2 must be used when the effective slope is over 20°. New text on using isolated or emergent trees and shrubs to judge grassland structure. The tables now have a separate band for upslopes over 10° to 20° with shorter distances, but this clause still says all upslope vegetation is taken as 0° (flat). The draft is inconsistent here.",
+        "2.2.6": "Now uses the state table from Step 1 (Tables 2.4 to 2.9). 2018: FDI tables. Otherwise unchanged.",
+        "2.2.7": "Step 6 is unchanged, but the tables shown here have changed. Every state table now splits upslopes into flat to 10° upslope (same distances as before) and a new band over 10° to 20° upslope with shorter distances, e.g. ACT/Vic forest BAL-FZ <12 m and BAL-12.5 from 34 m (flat: <19 m and 48 m). New NSW Table 2.5 has its own distances: on flat land forest BAL-FZ is <18 m (2018 FDI 100: <19 m), but scrub (<12 m) and grassland (<8 m) are further out than FDI 100, Woodland and Mallee share a row, Mulga is separate, and there is an extra Shrubland (Freshwater) row with shorter distances. The table text is garbled, so check the original. Tasmania and alpine tables drop Mallee/Mulga. A new note says Victoria requires at least BAL-12.5 in bushfire-prone areas. Table 2.3: woodland is now trees up to 30 m (2018: 10 m to 30 m).",
+        "3.1": "Now split into 3.1.1 to 3.1.3, adding rules on applying a BAL to the whole building (3.1.2) and to attached open decks (3.1.3). Table 3.1 descriptions reworded: BAL-12.5 now \"ember attack and burning debris\", BAL-LOW described as low risk from classified vegetation, and the \"classified vegetation within 100 m\" column is gone. Heat flux thresholds unchanged.",
+        "3.1.2": {
+          "badge": "New",
+          "heading": "New in the 2025 draft.",
+          "text": "Once a BAL is determined to the building wall it applies to the entire building and cannot be reduced or stepped within the footprint. There is no DTS solution for stepping BALs; stepping needs a performance assessment. 2018: no such statement."
+        },
+        "3.1.3": {
+          "badge": "New",
+          "heading": "New in the 2025 draft.",
+          "text": "The building's BAL determination does not relate to an attached open deck, which is treated separately. This does not change the wall shielding rules in 3.5. Appendix A gives an interpretation of BAL determination."
+        },
+        "3.3": "Combustible external attachments are now also allowed for decorative purposes, alongside mouldings, jointing strips, trims and sealants (unless 3.6.1 or Sections 5 to 9 say otherwise). 2018: mouldings, jointing strips, trims and sealants only.",
+        "3.5": "BAL-FZ elevations no longer reduce by shielding: new Table 3.2 keeps the shielded side at BAL-FZ, and a note says any FZ reduction needs a performance assessment based on flame length. Other reductions unchanged (40 to 29, 29 to 19, 19 to 12.5, not below BAL-12.5; not for BAL-LOW). Now refers to multiple sources of attack, with new Figure 3.1 examples for vegetation on several and opposing sides. 2018: any elevation could reduce to the next lower BAL, including FZ to BAL-40.",
+        "3.6": "See 3.6.1 and 3.6.2: screen aperture now stated as 2.0 mm by 2.0 mm, and a new option for vehicle access door bottom seals.",
+        "3.6.1": "Maximum screen aperture now stated as not exceeding 2.0 mm by 2.0 mm. 2018: \"2 mm\". Commentary adds that an external window drainage system is not a weephole.",
+        "3.6.2": "New option: seals at the bottom of vehicle access doors may be low-melting polymer or plastic with a flammability index not greater than 5, if the seal forms a loop giving double barrier protection of the gap (Figure 3.3). Door gaps must be protected with draught seals and excluders; 2018's \"or the like\" is removed.",
+        "3.8": "Same as 2018 Amendment 2 for AS 1530.8.1-2007 Crib Classes A, B and C. Screening of openable windows is still required in all BALs even for tested systems, now with the clause for each BAL listed (5.5.2, 6.5.2, 7.5.2, 8.5.2, 9.5.2). Tested shutter exemption unchanged. Table is now Table 3.8.",
+        "3.12.1": {
+          "badge": "New",
+          "heading": "New in the 2025 draft.",
+          "text": "Combustible material must not be stored in unenclosed subfloor spaces, including under the building, decks, verandahs, porches and landings."
+        },
+        "3.12.2": {
+          "badge": "New",
+          "heading": "New in the 2025 draft.",
+          "text": "A permanent, durable sign must be fixed in a prominent location warning against storing combustible materials in unenclosed areas. It must meet the material requirements of the element it is fixed to and be legible from at least 3 m. Wording is set: \"BUSHFIRE WARNING - Do not store combustible materials in any unenclosed space\". Drafting note invites comment."
+        },
+        "3.12.3": {
+          "badge": "New",
+          "heading": "New in the 2025 draft.",
+          "text": "Floor insulation in unenclosed spaces must be non-combustible, or protected by non-combustible sarking, fibre cement sheet or non-perforated metal sheet (Figure D.5)."
+        },
+        "5.3": "Elevated floors over an unenclosed subfloor (under 400 mm) now allow more options for bearers and joists: Clause E.1 timber species, or other timber protected by non-combustible insulation fixed at the lower edge of the joists (Figure D5(a)) or by a non-combustible lining to the underside (Figure D5(b)). Underside lining to combustible flooring must now be non-combustible sarking-type material or non-combustible insulation. Any sub-floor access door in an enclosed subfloor must meet Clause 5.5.4. 2018: bearers and joists non-combustible or bushfire-resisting timber only; no access door requirement.",
+        "5.3.2": "Unenclosed subfloor (under 400 mm): bearers and joists may now also be Clause E.1 timber species, or other timber with non-combustible insulation at the lower edge of the joists (Figure D5(a)) or a non-combustible lining to the underside (Figure D5(b)). Flooring underside lining must now be non-combustible sarking-type material or non-combustible insulation. Enclosed subfloor: any sub-floor access door must meet Clause 5.5.4. New notes point to Clause 3.12 (no storage of combustibles) and Clause 3.12.1 (signage). 2018: bearers and joists non-combustible or bushfire-resisting timber only.",
+        "5.4": "Lower-wall requirements (under 400 mm) now cover attachments as well as exposed components. Joints: the 'backed' option is removed; mouldings covering joints in the lower zone must meet Clause 5.4.1 or be tested per Clause 3.3; construction joints there need fire-resistant sealant (Clause 5.4.2 is open for comment). Steel sheeting cladding is same as 2018 Amendment 2.",
+        "5.4.1": "Now applies to attachments to the external wall as well as exposed components, within 400 mm of the ground or a deck, carport roof, awning or similar. Steel sheeting cladding is same as 2018 Amendment 2.",
+        "5.4.2": "Joints may be covered, sealed, overlapped or butt-jointed; 'backed' joints are no longer listed. New: mouldings covering joints in the lower 400 mm zone must meet Clause 5.4.1 or be tested per Clause 3.3, and construction joints in that zone need fire-resistant sealant. The draft text says 'less than 400 mm or more', which looks like a drafting error; comment is invited on this clause. 2018: joints covered, sealed, overlapped, backed or butt-jointed only.",
+        "5.5": "Screens must now be attached with metal fixings. Silicone butt-jointing between glass panels is not permitted unless the system is tested to AS 1530.8.1. Sub-floor access doors are now covered by the side-hung door clause (5.5.4). Garage door seals now have material limits (flammability index not greater than 5; polymer seals within 400 mm of the ground melting point above 300°).",
+        "5.5.2": "Screen assemblies must now be attached using metal fixings. New commentary warns of dissimilar-metal corrosion with bronze and steel mesh, particularly near the coast. 2018: no fixing requirement.",
+        "5.5.3": "New note: silicone used for butt-jointing between glass panels is not permitted unless the system is tested to AS 1530.8.1. New notes also say Grade A safety glass excludes polycarbonate and acrylic, and other systems may be used if tested to AS 1530.8.1. Low-level glazing now references Figures D2 and D3.",
+        "5.5.4": "Now also covers sub-floor access doors. These must have panels per items (A), (B) or (C) (non-combustible, 35 mm solid timber for the first 400 mm, or a non-combustible kickplate), or be a fully framed screen door with screens per Clause 3.6. 2018: sub-floor access doors not addressed.",
+        "5.5.6": "New item (c): weather strips, draught excluders, seals or brushes to edge gaps or thresholds must have a flammability index not greater than 5. Polymer/plastic seals protecting gaps up to 400 mm from the ground need a melting point above 300° (units not stated in draft). Bottom seals may be low-melting polymer if the seal forms a loop giving a double barrier. Comment is invited on this clause. 2018: no material requirement for the seals.",
+        "5.6": "Roof penetrations: the 2018 statement that ember guards shall not be fitted to gas appliance flues, and its notes on room-sealed appliances and AS/NZS 5601, are no longer in this clause. The rest of Clause 5.6 is wording changes only.",
+        "5.6.5": "The 2018 statement that ember guards shall not be fitted to gas appliance flues (and the AS/NZS 5601 note) is no longer in this clause; the room-sealed gas appliance exemption remains. Solar 'collectors or the like' now reads 'solar panels'. Check whether the flue rule has moved elsewhere in the draft.",
+        "5.8": "New requirements for gas bottles supplying the building. Bottles must be vented away from the building (Figure D.6). They must be at least 3 m from the building, or inside a 90 mm minimum masonry or concrete enclosure on three sides, rising 300 mm above the bottle tops, with a fixed 90 mm concrete lid or a roof achieving -/30/- FRL. Notes say bottles are to be chained upright and are typically 45 kg to 90 kg. 2018: pipe requirements only; gas bottles mentioned in commentary only.",
+        "6.3": "Unenclosed subfloor bearers and joists (under 400 mm) now have more options, including Clause E.1 timber species or ordinary timber protected underneath with non-combustible insulation or non-combustible sheet (Figure D5). 2018: non-combustible or bushfire-resisting timber only. Sub-floor access doors in an enclosure must meet Clause 6.5.4. Flooring underside linings must now be non-combustible. See 6.3.2 for detail.",
+        "6.3.2": "Enclosed subfloor: any sub-floor access door in the enclosing wall or mesh must now meet the door requirements of Clause 6.5.4. Unenclosed subfloor, bearers and joists under 400 mm may now also be a Clause E.1 timber species, or other timber where non-combustible insulation (e.g. mineral wool) is fixed at the lower edge of the joists (Figure D5(a)) or the underside is protected with non-combustible material such as non-combustible sarking, fibre-cement or metal sheet (Figure D5(b)). 2018: non-combustible or bushfire-resisting timber only. Flooring lined underneath must now use non-combustible sarking-type material or non-combustible insulation. 2018: sarking-type material or mineral wool. A note points to Clause 3.12.1 for signage in unenclosed subfloor spaces.",
+        "6.4": "Lower-wall requirements now also cover wall 'attachments'. New joint rules in the lower zone: cover mouldings must meet the 6.4.1 wall requirements or be tested under Clause 3.3, and construction joints must use fire-resistant sealant. 'Backed' joints are no longer listed. See 6.4.1 and 6.4.2.",
+        "6.4.1": "The requirements now apply to 'exposed components and attachments' of the lower wall (under 400 mm), not just exposed components. Steel sheeting cladding is the same as 2018 Amendment 2. The extracted draft shows no separate 'combination' item inside the cladding list, though item (d) still allows combinations of (a), (b) and (c).",
+        "6.4.2": "New requirements for the lower wall zone (under 400 mm from the ground or from decks and similar elements, Figure D.3): mouldings covering joints must meet the 6.4.1 wall requirements or be tested under Clause 3.3, and construction joints must use fire-resistant sealant. 'Backed' is dropped from the list of acceptable joint treatments. 2018: joints only had to be covered, sealed, overlapped, backed or butt-jointed. The draft wording of the zone is garbled ('less than 400 mm or more'), and the committee invites comment on this clause.",
+        "6.5": "Key changes: screen assemblies must be fixed with metal fixings (6.5.2); silicone butt-jointing between glass panels is not permitted unless tested to AS 1530.8.1 (6.5.3); side-hung door rules now cover sub-floor access doors (6.5.4); and garage door polymer seals under 400 mm need a melting point above 300° (6.5.6).",
+        "6.5.2": "Screen assemblies must now be attached with metal fixings. 2018: no fixing requirement. New commentary warns about dissimilar-metal corrosion between bronze or steel mesh and aluminium frames, particularly near the coast, and suggests nylon spacers.",
+        "6.5.3": "Screening the entire window assembly (frame, glazing, sash, sill and hardware) under option (b) is now in the requirement itself. 2018: it was commentary only. New note: silicone used for butt-jointing between glass panels is not permitted unless the system is tested to AS 1530.8.1. Notes added that Grade A safety glass excludes polycarbonate and acrylic, and that other systems can be used if tested to AS 1530.8.1. The screening rule for openable portions is now worded as applying where 5 mm toughened glass is used, for ember protection.",
+        "6.5.4": "Now also covers sub-floor access doors: these must meet panel options (A), (B) or (C), or be a fully framed screen door with screens to Clause 3.6. The requirement for uPVC frame reinforcing to be aluminium, stainless steel or corrosion-resistant steel is now a note ('should'). 2018: it was a 'shall'. A note adds that other systems can be used if tested to AS 1530.8.1.",
+        "6.5.6": "New seal requirements: polymer or plastic seals protecting gaps up to 400 mm from the ground must have a melting point above 300° (unit not stated in the draft). Seals at the bottom of the door may be a low-melting polymer if the seal forms a loop giving a double barrier to the gap. The flammability index limit of not greater than 5 is unchanged.",
+        "6.8": "New requirements for gas bottles supplying the building. Bottles must vent away from the building (Figure D.6). They must be at least 3 m from the building, or inside a masonry or concrete enclosure at least 90 mm thick on three sides, extending 300 mm above the top of the bottles, with a 90 mm concrete lid or a roof achieving FRL -/30/-. Notes say bottles are to be chained upright, and are typically 45 kg to 90 kg. 2018: no gas bottle requirements, only commentary. Water and gas pipe rules are unchanged.",
+        "7.3": "Sub-floor access doors in an enclosed subfloor wall or mesh must now meet the door requirements of Clause 7.5.4. Unenclosed subfloor less than 400 mm above ground: bearers and joists of other timber species are now allowed if protected by non-combustible insulation fixed at the lower edge of the joists (Figure D.5(a)) or by non-combustible sheet on the underside (Figure D.5(b)). Timber, particleboard or plywood flooring lining must now be non-combustible sarking-type material or non-combustible insulation. 2018: bearers and joists non-combustible or bushfire-resisting timber only; lining was sarking-type material or mineral wool.",
+        "7.3.2": "Sub-floor access doors in an enclosed subfloor wall or mesh must now meet Clause 7.5.4. Unenclosed subfloor less than 400 mm above ground: bearers and joists of other timber species allowed if protected by non-combustible insulation at the lower edge of the joists (Figure D.5(a)) or non-combustible sheet on the underside (Figure D.5(b)). Flooring underside lining must now be non-combustible (sarking-type material or insulation). 2018: bearers and joists non-combustible or bushfire-resisting timber only; lining was sarking-type material or mineral wool. New notes point to Clause 3.12 (no storage) and 3.12.1 (signage).",
+        "7.4": "Wall requirements now also cover attachments to external walls. New cladding option: clay or concrete masonry at least 18 mm thick. Joints: 'backed' joints no longer listed; mouldings over joints must meet 7.4.1 or be tested to AS 1530.8.1; construction joints need fire-resistant sealant.",
+        "7.4.1": "Now applies to the exposed components and attachments of external walls. New cladding option on a sarked frame: clay or concrete masonry at least 18 mm thick. An AS 1530.8.1 system is now listed as option (e). 2018: cladding was fibre-cement, steel sheet or bushfire-resisting timber only.",
+        "7.4.2": "'Backed' joints are no longer listed as acceptable. Mouldings covering wall joints must meet the 7.4.1 wall requirements or be tested to AS 1530.8.1. Construction joints in external walls must use fire-resistant sealant. 2018: joints covered, sealed, overlapped, backed or butt-jointed, nothing more.",
+        "7.5": "Main changes: screen frames may combine metal and bushfire-resisting timber (7.5.2); silicone butt-jointing between glass panels not allowed unless tested to AS 1530.8.1 (7.5.3); sub-floor access doors now covered by 7.5.4; new limits on garage door seals (7.5.6(c)).",
+        "7.5.2": "Screen frames may now be a combination of metal and bushfire-resisting timber. New commentary warns of dissimilar-metal corrosion between bronze or steel mesh and aluminium frames, especially near the coast. 2018: frame metal or bushfire-resisting timber.",
+        "7.5.3": "New note: silicone butt-jointing between glass panels is not permitted unless the system is tested to AS 1530.8.1. New note: other systems may be used if tested to AS 1530.8.1. The 2018 commentary on shielded non-metal components is now Note 5. Glazing (5 mm toughened or glass blocks) and screening rules unchanged.",
+        "7.5.4": "Now covers sub-floor access doors: they must be non-combustible or 35 mm solid, laminated or reconstituted timber, or a fully framed screen door with screens to Clause 3.6. New note: other systems may be used if tested to AS 1530.8.1. 2018: sub-floor access doors not mentioned.",
+        "7.5.6": "Plastic or polymer seals protecting external gaps must now have a melting point above 300° (unit as printed in draft). Bottom-of-door seals may be low-melting polymer if the seal forms a loop giving a double barrier across the gap. Flammability index not greater than 5 unchanged. Shielding of combustible edge parts (d) and the outer-edge-only guide track exemption are the same as 2018 Amendment 2.",
+        "7.6": "Main change in 7.6.5: vent frames must be corrosion-resistant steel, bronze or aluminium, and the 2018 rule that ember guards must not be fitted to gas appliance flues (with its AS/NZS 5601 note) is gone.",
+        "7.6.5": "Item (b) now says the frame of vented roof lights, roof ventilators and vent pipes must be corrosion-resistant steel, bronze or aluminium. The 2018 statement that ember guards shall not be fitted to gas appliance flues, and the AS/NZS 5601 note, are not in the draft. Room-sealed gas appliances are still exempt. Item (a) now says 'solar panels' (2018: 'solar collectors or the like').",
+        "7.8": "New gas bottle requirements. Bottles must vent away from the building (Figure D.6). Bottles supplying the building must be at least 3 m from it, or inside a 90 mm minimum masonry or concrete enclosure on three sides, 300 mm higher than the bottles, with a fixed 90 mm concrete lid or roof achieving FRL -/30/-. Notes: chain bottles upright; typical size 45 kg to 90 kg. 2018: gas bottles only mentioned in commentary.",
+        "8.3": "Enclosed subfloor: any sub-floor access door must now meet the door requirements of Clause 8.5.4. See Clause 8.3.2.",
+        "8.3.2": "New: where the subfloor space is enclosed, any sub-floor access door must meet the door requirements of Clause 8.5.4. 2018: no requirement for access doors. Unenclosed subfloor options are the same, except the 'combination' item now covers only Items (a) and (b), not an AS 1530.8.1 system. New notes say not to store combustibles in an unenclosed subfloor and point to Clause 3.12.1 for signage.",
+        "8.4": "Walls: attachments now covered, new 18 mm masonry cladding option, aluminium mesh no longer allowed for vents and weepholes, and new rules for joint mouldings and construction joints. See Clauses 8.4.1 to 8.4.3.",
+        "8.4.1": "Now applies to the exposed components and attachments of external walls. 2018: exposed components only. New cladding option on a sarked frame: masonry of clay or concrete at least 18 mm thick. The 'combination' item now covers only Items (a) and (b), not an AS 1530.8.1 system. The draft says 'steel sheeting' (2018 Amendment 2 says 'steel').",
+        "8.4.2": "New: mouldings that cover joints in external walls must meet the wall requirements of Clause 8.4.1 or be tested to AS 1530.8.1. Construction joints in external walls must use fire-resistant sealant. 2018: joints only had to be covered, sealed, overlapped, backed or butt-jointed.",
+        "8.4.3": "Mesh for vents and weepholes must now be corrosion-resistant steel or bronze. 2018: aluminium was also allowed.",
+        "8.5": "Main changes: windows meeting Clause 3.8 need not be screened, silicone butt-joints between glass panels need AS 1530.8.1 testing, sub-floor access doors now covered by Clause 8.5.4, and new melting point rules for garage door seals. See Clauses 8.5.2 to 8.5.6.",
+        "8.5.2": "'Where fitted' is removed. Mesh is still corrosion-resistant steel or bronze in a metal frame with metal fixings. New commentary warns that bronze and steel together can corrode (dissimilar metals), especially near the coast.",
+        "8.5.3": "Screens are no longer needed on a window that meets Clause 3.8 (AS 1530.8.1). 2018: openable and fixed portions always screened. New note: silicone butt-jointing between glass panels is not allowed unless the system is tested to AS 1530.8.1. New notes say other systems tested to AS 1530.8.1 can be used. The 'where used' qualifier on seals and weather strips is dropped. Jambs, heads and sills same as 2018 Amendment 2.",
+        "8.5.4": "Now covers sub-floor access doors, which must be non-combustible or 35 mm solid timber (first 400 mm above the threshold) with a metal-framed screen door. 2018: sub-floor access doors not mentioned. The sentence allowing non-metal trims on hardware is no longer in this clause. Adds a note that other systems tested to AS 1530.8.1 can be used. Seal requirements same as 2018 Amendment 2.",
+        "8.5.5": "Adds a note that other systems tested to AS 1530.8.1 can be used. Seal and weather strip requirements same as 2018 Amendment 2.",
+        "8.5.6": "New: polymer or plastic seals used externally to protect gaps must have a melting point above 300° (the draft does not state the unit). Seals at the bottom of the door may be low-melting polymer or plastic if the seal forms a loop giving a double barrier across the gap. Shielding of combustible edge components same as 2018 Amendment 2.",
+        "8.6": "Roof light and skylight rule in Clause 8.6.5(c) no longer limited to 'single plane' glazing, and now says the frame must be corrosion-resistant steel or bronze. Rest of Clause 8.6 is wording only.",
+        "8.6.5": "Item (c) now applies to all external glazed elements of roof lights and skylights at 18 degrees or less, not only 'single plane' ones, and says the frame must be corrosion-resistant steel or bronze. Item (a) now says 'supports for solar panels'. 2018: 'solar collectors or the like'.",
+        "8.7": "Verandah posts may now also be a system tested to AS 1530.8.1 (Clause 8.7.5). Rest of Clause 8.7 is wording only.",
+        "8.7.5": "Verandah posts may now be non-combustible or a system that conforms to AS 1530.8.1. 2018: non-combustible only.",
+        "8.8": "New rules for gas bottles that supply the building. They must vent away from the building (Figure D.6). They must be at least 3 m from the building, or sit in an enclosure of 90 mm minimum masonry or concrete on three sides, rising 300 mm above the bottles, with a fixed 90 mm concrete lid or a roof giving -/30/- FRL. Notes say bottles should be chained upright and are typically 45 kg to 90 kg. Pipe requirements unchanged. 2018: commentary only on bottled gas.",
+        "9.1": "Where the 10 m setback cannot be achieved, elements less than 10 m from the classified vegetation may now be full masonry or masonry veneer walls with a clay or concrete outer leaf at least 90 mm thick, as an alternative to AS 1530.8.2. 2018: AS 1530.8.2 only. Note 1 now describes BAL-FZ as radiant heat more than 29 kW/m² and up to 40 kW/m² (2018: more than 40 kW/m²); this looks like a drafting error worth a comment.",
+        "9.2": "Adds Note 3: a sign is required in an open subfloor (see Clause 3.12.1). The storage of combustibles advice moves from commentary to Note 2. Support requirements unchanged.",
+        "9.3": "Subfloor access doors in an enclosed subfloor must now meet the door requirements of Clause 9.5.4. For an unenclosed subfloor, option (a) now requires the floor system to be non-combustible (2018: the surface material non-combustible). AS 1530.8.2 is now a standalone option, and the combination option covers only (a) and (b). Notes refer to Clause 3.12 (storage) and Clause 3.12.1 (signage).",
+        "9.3.2": "Subfloor access doors in an enclosed subfloor must now meet the door requirements of Clause 9.5.4. For an unenclosed subfloor, option (a) now requires the floor system to be non-combustible (2018: the surface material non-combustible). AS 1530.8.2 is now a standalone option, and the combination option covers only (a) and (b). Notes refer to Clause 3.12 (storage) and Clause 3.12.1 (signage).",
+        "9.4": "Wall requirements now also apply to attachments of external walls, not just exposed components. Mouldings covering wall joints must meet Clause 9.4.1 or be tested to AS 1530.8.2, and construction joints must use fire-resistant sealant. 2018: no moulding or sealant requirements.",
+        "9.4.1": "Now applies to the exposed components and attachments of external walls. 2018: exposed components only. Wall options unchanged.",
+        "9.4.2": "New requirements: mouldings covering joints in external walls must meet Clause 9.4.1 or be tested to AS 1530.8.2, and construction joints must be sealed with fire-resistant sealant. 2018: joint covering only.",
+        "9.5": "Clause 9.5.4 now expressly includes subfloor access doors. Garage door seals of polymer or plastic must have a melting point greater than 300°; a low-melting bottom seal is allowed if it forms a loop giving a double barrier to the gap. New commentary warns about dissimilar-metal corrosion with bronze and steel mesh, mainly on the coast.",
+        "9.5.4": "Heading now includes subfloor access doors, so these doors must meet the side-hung door requirements. 2018: subfloor access doors not mentioned. Requirements otherwise unchanged.",
+        "9.5.6": "Polymer or plastic seals protecting gaps externally must have a melting point greater than 300°. Bottom seals may be low-melting polymer if the seal forms a loop giving a double barrier to the gap. 2018: flammability index not greater than 5 only, which still applies.",
+        "9.6": "Requirements substantially unchanged. In 9.6.6(d) eaves penetrations now cross-refer to Clause 8.6.5 (BAL-40) instead of 9.6.5; this looks like a typo. The 2018 note on service penetrations in 9.6.5 is removed.",
+        "9.8": "Now includes gas bottles. Bottles must vent away from the building (Figure D.6). Bottles supplying the building must be at least 3 m from it, or sit in an enclosure of 90 mm minimum masonry or concrete on three sides, rising 300 mm above the bottles, with a fixed 90 mm concrete lid or a roof achieving -/30/- FRL from inside. Notes advise chaining bottles upright; typical sizes are 45 kg to 90 kg. 2018: bottled gas raised in commentary only."
+      }
+    }
+  }
+}

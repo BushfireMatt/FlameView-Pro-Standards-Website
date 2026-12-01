@@ -207,7 +207,7 @@
 <header>
   <h1><img src="icon-192.png" alt="" class="appicon"><span id="appname">BAL Check &amp; Compare</span></h1>
   <div class="tabs" id="tabs"></div>
-  <button id="nswToggle" title="Show AS 3959 as varied in NSW by Planning for Bush Fire Protection 2019, section 7.5.2">NSW: Off</button>
+  <button id="nswToggle" title="Show AS 3959 as varied in NSW by Planning for Bush Fire Protection (2018 edition: PBP 2019 section 7.5.2; 2009 edition: Addendum to Appendix 3 of PBP 2006)">NSW: Off</button>
   <input id="search" type="search" placeholder="Search this edition (word or clause no.)">
   <button id="manage" hidden title="Add, replace or remove your copies of the Standard">Manage standards</button>
 </header>
@@ -244,7 +244,7 @@
     <p class="homehint" id="homeHint" hidden>On an iPad: tap the Share button in Safari, then <b>Add to Home Screen</b>.
        It then opens like an app, full screen, and works offline.</p>
     <p style="color:var(--muted);margin-top:14px">You can add another edition, or replace a copy with a newer one, at any time with the <b>Manage standards</b> button at the top right.</p>
-    <p class="nswtip"><b>Working in NSW?</b> Turn on the <b>NSW</b> switch at the top. It shows AS 3959 as varied in NSW by Planning for Bush Fire Protection 2019 (section 7.5.2), and swaps in the clauses NSW uses in place of the ones it replaces.</p>
+    <p class="nswtip"><b>Working in NSW?</b> Turn on the <b>NSW</b> switch at the top. It shows AS 3959 as varied in NSW by Planning for Bush Fire Protection: for the 2018 edition, PBP 2019 (section 7.5.2); for the 2009 edition, the 2010 Addendum to Appendix 3 of PBP 2006. It swaps in the clauses NSW uses in place of the ones it replaces.</p>
     <p class="disclaim"><b>Please note.</b> This program is an aid only. All care is taken, but it reads your PDF copies automatically and can be wrong or incomplete. Always check a requirement in the Standard itself, and in Planning for Bush Fire Protection where it applies, before relying on it. It does not replace expert advice. <a href="https://api.flameviewprogis.com.au/terms/bal-check" target="_blank" rel="noopener">Licence agreement and disclaimer</a></p>
     <div class="setup-actions"><button class="primary" id="setupDone">Close</button></div>
   </div>
@@ -260,11 +260,11 @@
 </main>
 
 <script type="module">
-import './api.js?v=bcc-web-0.1.8';
-import './sponsors.js?v=bcc-web-0.1.8';
+import './api.js?v=bcc-web-0.1.9';
+import './sponsors.js?v=bcc-web-0.1.9';
 let DATA = null;
 const S = { ed: null, group: null, cid: null, cmp: null, view: "pages", results: null, query: "" };
-// NSW switch: on = AS 3959 as varied in NSW (PBP 2019 s 7.5.2); off = AS 3959 as written
+// NSW switch: on = AS 3959 as varied in NSW (2018: PBP 2019 s 7.5.2; 2009: PBP 2006 Addendum, Appendix 3); off = AS 3959 as written
 try { S.nsw = localStorage.getItem("as3959_nsw") === "1"; } catch (e) { S.nsw = false; }
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -567,8 +567,8 @@ function paneSummary(panes, ed, c, ted, tc) {
                    : "The wording of these two items is the same.";
       if (!d.title_same) msg += " The headings differ: “" + c.label + "” and “" + tc.label + "”.";
       box.appendChild(el("div", "count", msg));
-      const subs = [[c, ea], [tc, eb]].filter(([o, e]) => o !== e).map(([o, e]) => "Clause " + o.num + " is replaced by Clause " + e.num);
-      if (subs.length) box.appendChild(el("div", "nswnote", "NSW switch on: " + subs.join("; ") + " (PBP 2019 section 7.5.2), so that clause is compared."));
+      const subs = [[c, ea], [tc, eb]].filter(([o, e]) => o !== e).map(([o, e]) => "Clause " + o.num + " is replaced by Clause " + e.num + (o.nsw && o.nsw.ref ? " (" + o.nsw.ref + ")" : ""));
+      if (subs.length) box.appendChild(el("div", "nswnote", "NSW switch on: " + subs.join("; ") + ", so that clause is compared."));
       if (nd) {
         const t = el("table", "sumt"), hr = el("tr");
         for (const h of ["Item", na, nb]) hr.appendChild(el("th", "", h));

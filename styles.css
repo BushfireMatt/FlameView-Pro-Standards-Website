@@ -222,3 +222,8 @@ table.eds td:first-child { font-family: var(--serif); font-weight: 700; color: v
 }
 
 .footer .fine a { color: inherit; text-decoration: underline; }
+
+/* discreet admin access (same idea as bushfireproducts.com.au) */
+.nav-links .admin-dot { display: block; width: 10px; height: 10px; border-radius: 50%; background: #dfe5ec;
+  margin-left: -8px; transition: background .2s; }
+.nav-links .admin-dot:hover { background: var(--navy); }

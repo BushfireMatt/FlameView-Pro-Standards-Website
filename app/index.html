@@ -142,8 +142,18 @@
              background: #FFF3B0; border: 1px solid #E8C547; border-left: 4px solid #D9A400; border-radius: 6px;
              font-size: 13px; line-height: 1.35; }
   #sponsor[hidden] { display: none; }
-  #sponsor .sp-link { flex: 1; display: flex; align-items: baseline; gap: 4px 10px;
+  /* billboard: frames are stacked in one grid cell; one shows, the rest wait turned away */
+  #sponsor .sp-stage { flex: 1; min-width: 0; display: grid; perspective: 600px; }
+  #sponsor .sp-link { grid-area: 1 / 1; display: flex; align-items: baseline; gap: 4px 10px;
                       color: #1F2933; text-decoration: none; min-width: 0; white-space: nowrap; }
+  #sponsor .sp-frame { opacity: 0; transform: rotateX(-90deg); pointer-events: none;
+                       transition: transform .6s ease, opacity .6s ease; backface-visibility: hidden; }
+  #sponsor .sp-frame.on { opacity: 1; transform: none; pointer-events: auto; }
+  #sponsor .sp-frame.out { opacity: 0; transform: rotateX(90deg); }
+  #sponsor.sp-in { animation: spIn .5s ease-out; }
+  @keyframes spIn { from { clip-path: inset(0 0 100% 0); transform: translateY(-10px); }
+                    to { clip-path: inset(0); transform: none; } }
+  @media (prefers-reduced-motion: reduce) { #sponsor.sp-in { animation: none; } #sponsor .sp-frame { transition: none; } }
   #sponsor .sp-line { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 700px) { #sponsor .sp-link { flex-wrap: wrap; white-space: normal; } }
   #sponsor .sp-link:hover .sp-go { text-decoration: underline; }
@@ -270,8 +280,8 @@
 </main>
 
 <script type="module">
-import './api.js?v=bcc-web-0.1.10';
-import './sponsors.js?v=bcc-web-0.1.10';
+import './api.js?v=bcc-web-0.1.11';
+import './sponsors.js?v=bcc-web-0.1.11';
 let DATA = null;
 const S = { ed: null, group: null, cid: null, cmp: null, view: "pages", results: null, query: "" };
 // NSW switch: on = AS 3959 as varied in NSW (2018: PBP 2019 s 7.5.2; 2009: PBP 2006 Addendum, Appendix 3); off = AS 3959 as written

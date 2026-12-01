@@ -44,7 +44,8 @@ function prepare(topics, rows) {
       let product = r.product || '';
       if (brand && product.toLowerCase().startsWith(brand.toLowerCase() + ' ')) product = product.slice(brand.length + 1);
       const bal = (r.bal_ratings || []).reduce((best, b) => rank(b) > rank(best) ? b : best, '');
-      return { id: r.id, topic: r.topic, placement: r.placement, brand, product, line: r.line || '',
+      return { id: r.id, topic: r.topic, placement: r.placement, brand, product,
+               lines: [r.line, r.line2, r.line3].map(t => (t || '').trim()).filter(Boolean),
                bal: String(bal).replace(/^BAL-?/i, ''), url: r.url, start: r.start_date, end: r.end_date };
     }).filter(s => /^https:\/\//.test(s.url || '')),
   };
@@ -91,7 +92,14 @@ function topicFor(edId, cid, group, c) {
   return null;
 }
 
-function pick(topic, group) {
+// The strip is a small billboard: it slides in when a clause opens, then flips
+// between "frames". Suppliers SHARING a topic get one frame each and take turns;
+// a supplier with the topic to itself rotates its own messages (up to three).
+const FLIP_MS = 8000;                       // time each frame is shown
+const FLIP_ROUNDS = 3;                      // full turns, then it rests until the next clause
+let flipTimer = null;
+
+function framesFor(topic, group) {
   const day = today();
   const viewing = group.kind === 'bal' ? rank(group.id) : -1;
   let list = FEED.sponsors.filter(s => s.topic === topic.id
@@ -99,12 +107,17 @@ function pick(topic, group) {
     && rank(s.bal) >= viewing);
   const excl = list.filter(s => s.placement === 'exclusive');
   if (excl.length) list = excl;
-  if (!list.length) return null;
-  // shared sponsors take turns: the next one each time a clause on this topic opens
+  if (!list.length) return [];
+  const frames = list.length > 1
+    ? list.map(s => ({ s, line: s.lines[0] || '' }))                       // sharing: one frame each
+    : (list[0].lines.length ? list[0].lines : ['']).map(line => ({ s: list[0], line }));
+  // who goes first moves on each time a clause on this topic opens, so sharing
+  // suppliers get equal first place (and equal showing where motion is switched off)
   const key = 'bcc_sponsor_turn_' + topic.id;
   const n = (parseInt(store.sget(key) || '0', 10) || 0);
   store.sset(key, String(n + 1));
-  return list[n % list.length];
+  const start = list.length > 1 ? n % frames.length : 0;
+  return frames.slice(start).concat(frames.slice(0, start));
 }
 
 function hidden(topic) {
@@ -113,7 +126,25 @@ function hidden(topic) {
 }
 
 const esc = (t) => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-const empty = (box) => { box.innerHTML = ''; box.hidden = true; };
+const stopFlip = () => { if (flipTimer) { clearInterval(flipTimer); flipTimer = null; } };
+const empty = (box) => { stopFlip(); box.innerHTML = ''; box.hidden = true; };
+const calm = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+
+function frameHtml(topic, f, on) {
+  const s = f.s;
+  const url = new URL(s.url);
+  url.searchParams.set('utm_source', 'balcheck');
+  url.searchParams.set('utm_medium', 'sponsored_strip');
+  url.searchParams.set('utm_campaign', topic.id);
+  url.searchParams.set('utm_content', s.id);
+  const bal = s.bal ? (s.bal.toUpperCase() === 'FZ' ? 'up to BAL-FZ' : 'up to BAL-' + s.bal) : '';
+  return `<a class="sp-link sp-frame${on ? ' on' : ''}" href="${esc(url.href)}" target="_blank" rel="noopener sponsored"` +
+    `${on ? '' : ' tabindex="-1" aria-hidden="true"'}>` +
+    `<span class="sp-name"><b>${esc(s.brand)}</b> ${esc(s.product)}</span>` +
+    (bal ? `<span class="sp-bal">${esc(bal)}</span>` : '') +
+    `<span class="sp-line">${esc(f.line)}</span>` +
+    `<span class="sp-go">View on Bushfire Products &rarr;</span></a>`;
+}
 
 function draw(box, ed, cid) {
   const c = ed && cid ? ed.clauses[cid] : null;
@@ -121,29 +152,39 @@ function draw(box, ed, cid) {
   const topic = topicFor(ed && ed.id, cid, group, c);
   const here = (ed && ed.id) + ':' + cid + ':' + (topic ? topic.id : '');
   if (!topic || hidden(topic)) { empty(box); lastKey = here; return; }
-  if (here === lastKey && box.childElementCount) return;   // same clause: keep the same advert
+  if (here === lastKey && box.childElementCount) return;   // same clause: leave the billboard running
   lastKey = here;
-  const s = pick(topic, group);
-  if (!s) { empty(box); return; }
-  const url = new URL(s.url);
-  url.searchParams.set('utm_source', 'balcheck');
-  url.searchParams.set('utm_medium', 'sponsored_strip');
-  url.searchParams.set('utm_campaign', topic.id);
-  url.searchParams.set('utm_content', s.id);
-  const bal = s.bal ? (s.bal.toUpperCase() === 'FZ' ? 'up to BAL-FZ' : 'up to BAL-' + s.bal) : '';
+  const frames = framesFor(topic, group);
+  if (!frames.length) { empty(box); return; }
+  stopFlip();
   box.innerHTML =
-    `<a class="sp-link" href="${esc(url.href)}" target="_blank" rel="noopener sponsored">` +
     `<span class="sp-tag">Sponsored</span>` +
-    `<span class="sp-name"><b>${esc(s.brand)}</b> ${esc(s.product)}</span>` +
-    (bal ? `<span class="sp-bal">${esc(bal)}</span>` : '') +
-    `<span class="sp-line">${esc(s.line)}</span>` +
-    `<span class="sp-go">View on Bushfire Products &rarr;</span></a>` +
+    `<span class="sp-stage">${frames.map((f, i) => frameHtml(topic, f, i === 0)).join('')}</span>` +
     `<button class="sp-x" title="Hide ${esc(topic.name.toLowerCase())} adverts for ${HIDE_DAYS} days" aria-label="Hide">&times;</button>`;
   box.hidden = false;
   box.querySelector('.sp-x').onclick = () => {
     store.set('bcc_sponsor_hide_' + topic.id, String(Date.now()));
     empty(box);
   };
+  if (calm()) return;                       // the device asks for no animation: first frame, still
+  box.classList.remove('sp-in'); void box.offsetWidth; box.classList.add('sp-in');   // slide in
+  const els = [...box.querySelectorAll('.sp-frame')];
+  if (els.length < 2) return;
+  let at = 0, flips = 0, paused = false;
+  box.onmouseenter = () => { paused = true; };
+  box.onmouseleave = () => { paused = false; };
+  box.onfocusin = () => { paused = true; };
+  box.onfocusout = () => { paused = false; };
+  flipTimer = setInterval(() => {
+    if (paused || document.hidden) return;
+    if (!box.isConnected) { stopFlip(); return; }
+    const from = els[at]; at = (at + 1) % els.length; const to = els[at];
+    from.classList.remove('on'); from.classList.add('out');
+    from.setAttribute('tabindex', '-1'); from.setAttribute('aria-hidden', 'true');
+    to.classList.add('on'); to.removeAttribute('tabindex'); to.removeAttribute('aria-hidden');
+    setTimeout(() => from.classList.remove('out'), 700);       // back to "waiting", unseen
+    if (++flips >= els.length * FLIP_ROUNDS) stopFlip();       // rests on the first frame
+  }, FLIP_MS);
 }
 
 // Called by the interface whenever it redraws. box = the strip's container.

@@ -7,7 +7,7 @@
 // never run a mix of old and new files (that happened on Matt's iPad 2026-12-01).
 // A new release arrives as a whole: this file changes, the new set downloads,
 // then the page is told to reload (see "update ready" in index.html).
-const VERSION = 'bcc-web-0.1.9';
+const VERSION = 'bcc-web-0.1.10';
 const FILES = ['./', './index.html', './api.js', './store.js', './licence.js', './sponsors.js',
   './pdf.min.mjs', './pdf.worker.min.mjs', './amendment_notes.json', './nsw_variations.json',
   './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',

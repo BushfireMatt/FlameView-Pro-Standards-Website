@@ -163,6 +163,11 @@
   #manage { margin-left: auto; border: 1px solid rgba(255,255,255,.6); background: transparent; color: #fff;
             border-radius: 4px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
   #manage:hover { background: rgba(255,255,255,.12); }
+  #installBtn { margin-left: auto; border: 0; background: #fff; color: #1F4E79; font-weight: 600; border-radius: 6px;
+                padding: 6px 12px; cursor: pointer; font-size: 13px; }
+  #installBtn:not([hidden]) + #manage { margin-left: 0; }
+  /* room for the extra button: the search box gives way first */
+  #search { flex: 1 1 110px; min-width: 110px; max-width: 260px; }
   #setup { position: fixed; inset: 0; background: rgba(20,32,48,.55); z-index: 50; overflow-y: auto; padding: 24px 16px; }
   #setup[hidden] { display: none; }
   .setup-box { background: #fff; max-width: 860px; margin: 0 auto; border-radius: 8px; padding: 22px 26px 26px;
@@ -209,6 +214,7 @@
   <div class="tabs" id="tabs"></div>
   <button id="nswToggle" title="Show AS 3959 as varied in NSW by Planning for Bush Fire Protection (2018 edition: PBP 2019 section 7.5.2; 2009 edition: Addendum to Appendix 3 of PBP 2006)">NSW: Off</button>
   <input id="search" type="search" placeholder="Search this edition (word or clause no.)">
+  <button id="installBtn" hidden title="Add BAL Check &amp; Compare to this computer so it opens like a program">Install</button>
   <button id="manage" hidden title="Add, replace or remove your copies of the Standard">Manage standards</button>
 </header>
 <div id="lic" hidden>
@@ -243,6 +249,10 @@
     <div id="setupMsgs"></div>
     <p class="homehint" id="homeHint" hidden>On an iPad: tap the Share button in Safari, then <b>Add to Home Screen</b>.
        It then opens like an app, full screen, and works offline.</p>
+    <p class="homehint" id="macHint" hidden>On a Mac: in Safari choose <b>File</b>, then <b>Add to Dock</b>.
+       It then opens like an app from the Dock and works offline.</p>
+    <p class="homehint" id="installHint" hidden>Keep it handy: <button id="installBtn2" class="btn">Install app</button>
+       adds it to this computer, so it opens like a program from your Desktop or Start menu and works offline.</p>
     <p style="color:var(--muted);margin-top:14px">You can add another edition, or replace a copy with a newer one, at any time with the <b>Manage standards</b> button at the top right.</p>
     <p class="nswtip"><b>Working in NSW?</b> Turn on the <b>NSW</b> switch at the top. It shows AS 3959 as varied in NSW by Planning for Bush Fire Protection: for the 2018 edition, PBP 2019 (section 7.5.2); for the 2009 edition, the 2010 Addendum to Appendix 3 of PBP 2006. It swaps in the clauses NSW uses in place of the ones it replaces.</p>
     <p class="disclaim"><b>Please note.</b> This program is an aid only. All care is taken, but it reads your PDF copies automatically and can be wrong or incomplete. Always check a requirement in the Standard itself, and in Planning for Bush Fire Protection where it applies, before relying on it. It does not replace expert advice. <a href="https://api.flameviewprogis.com.au/terms/bal-check" target="_blank" rel="noopener">Licence agreement and disclaimer</a></p>
@@ -260,8 +270,8 @@
 </main>
 
 <script type="module">
-import './api.js?v=bcc-web-0.1.9';
-import './sponsors.js?v=bcc-web-0.1.9';
+import './api.js?v=bcc-web-0.1.10';
+import './sponsors.js?v=bcc-web-0.1.10';
 let DATA = null;
 const S = { ed: null, group: null, cid: null, cmp: null, view: "pages", results: null, query: "" };
 // NSW switch: on = AS 3959 as varied in NSW (2018: PBP 2019 s 7.5.2; 2009: PBP 2006 Addendum, Appendix 3); off = AS 3959 as written
@@ -807,6 +817,20 @@ window.BAL.ready.finally(() => { document.getElementById("boot").hidden = true; 
 const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 if (/iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && !standalone)
   document.getElementById("homeHint").hidden = false;
+else if (/Macintosh/.test(navigator.userAgent) && /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|Edg\//.test(navigator.userAgent) && !standalone)
+  document.getElementById("macHint").hidden = false;
+// Install app (Chrome and Edge): the browser says when the app can be installed and
+// hands over the prompt; the buttons show only then, and go once it is installed.
+let installPrompt = null;
+const showInstall = (on) => { $("installBtn").hidden = !on; $("installHint").hidden = !on; };
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; showInstall(true); });
+window.addEventListener("appinstalled", () => { installPrompt = null; showInstall(false); });
+const doInstall = async () => {
+  if (!installPrompt) return;
+  const p = installPrompt; installPrompt = null; showInstall(false);   // a prompt can be used once
+  try { p.prompt(); await p.userChoice; } catch (e) { /* dismissed */ }
+};
+$("installBtn").onclick = doInstall; $("installBtn2").onclick = doInstall;
 fetch("/api/product").then(r => r.ok ? r.json() : PRODUCT).catch(() => PRODUCT).then(p => {
   PRODUCT = p; $("appname").textContent = p.name; document.title = p.name;
   if (p.byo) $("manage").hidden = false;

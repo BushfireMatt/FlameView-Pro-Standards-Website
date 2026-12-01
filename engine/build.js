@@ -2,7 +2,7 @@
 // (C:\Projects\AS3959-Viewer). Same rules, same output shape, so the original
 // index is the answer sheet: tools/compare.mjs checks this against it.
 // Input comes from pdfsource.js (PDF.js), so no PyMuPDF (AGPL) is involved.
-import { clean } from './pdfsource.js?v=bcc-web-0.1.9';
+import { clean } from './pdfsource.js?v=bcc-web-0.1.10';
 
 export const EDITIONS = [
   { id: '1999', label: '1999', cite: 'AS 3959-1999', mode: 'levels' },

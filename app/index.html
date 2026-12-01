@@ -260,8 +260,8 @@
 </main>
 
 <script type="module">
-import './api.js?v=bcc-web-0.1.7';
-import './sponsors.js?v=bcc-web-0.1.7';
+import './api.js?v=bcc-web-0.1.8';
+import './sponsors.js?v=bcc-web-0.1.8';
 let DATA = null;
 const S = { ed: null, group: null, cid: null, cmp: null, view: "pages", results: null, query: "" };
 // NSW switch: on = AS 3959 as varied in NSW (PBP 2019 s 7.5.2); off = AS 3959 as written
@@ -795,7 +795,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (!hadOne || document.getElementById("updateBar")) return;
     const bar = el("div", "", "A new version of BAL Check & Compare is ready. ");
     bar.id = "updateBar";
-    bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:50;background:#1F4E79;color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:14px";
+    bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#1F4E79;color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:14px";
     const b = el("button", "", "Reload now");
     b.style.cssText = "margin-left:8px;padding:5px 14px;border:0;border-radius:6px;background:#fff;color:#1F4E79;font-weight:600;cursor:pointer";
     b.onclick = () => location.reload();

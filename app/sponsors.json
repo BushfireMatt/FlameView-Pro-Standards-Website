@@ -1,0 +1,36 @@
+{
+  "_about": "Sponsored strips in BAL Check & Compare, sold as an add-on to a Bushfire Products Spotlight slot. A clause shows ONE strip: the first topic (in the order below) whose label or text rule matches the clause, in Section 3 or a BAL section only. A sponsor shows only where its BAL rating reaches the BAL being viewed (Section 3 clauses show any rating). placement 'exclusive' = that sponsor alone owns the topic while active; 'shared' = sponsors on the topic take turns (cheaper). start/end = YYYY-MM-DD (end null = no end). Edit, bump nothing: the app fetches this file fresh. Links get utm tags so clicks show in the products site's Google Analytics.",
+  "topics": [
+    { "id": "shutters",   "name": "Bushfire shutters", "label": "shutter",                       "text": "bushfire shutter" },
+    { "id": "weepholes",  "name": "Weep holes",        "label": "weep",                          "text": "weep ?holes?" },
+    { "id": "decking",    "name": "Decking",           "label": "decks|decking",                 "text": "\\bdecking\\b" },
+    { "id": "roofs",      "name": "Roofs",             "label": "\\broof|gutter|eaves|fascia",   "text": "" }
+  ],
+  "sponsors": [
+    { "id": "brs-bal-fz-shutters", "topic": "shutters", "placement": "shared",
+      "brand": "Bushfire Roller Shutters", "product": "BAL-FZ shutters",
+      "line": "Insulated roller shutters, tested to BAL-FZ and BAL-40.", "bal": "FZ",
+      "url": "https://bushfireproducts.com.au/bushfire-roller-shutters/bal-fz-shutters",
+      "start": "2026-12-01", "end": null },
+    { "id": "bushfire-control-shutters", "topic": "shutters", "placement": "shared",
+      "brand": "Bushfire Control", "product": "BAL FZ Bushfire Shutters",
+      "line": "Steel bushfire shutters, manual or motorised, for BAL-FZ openings.", "bal": "FZ",
+      "url": "https://bushfireproducts.com.au/bushfire-control/bal-fz-bushfire-shutters",
+      "start": "2026-12-01", "end": null },
+    { "id": "weepa-hybrid-fz", "topic": "weepholes", "placement": "exclusive",
+      "brand": "Weepa", "product": "Hybrid FZ Weepa (27-HFZW)",
+      "line": "Weep hole former the bricklayer sets into the mortar joint.", "bal": "FZ",
+      "url": "https://bushfireproducts.com.au/weepa-products-pty-ltd/hybrid-fz-weepa-27-hfzw",
+      "start": "2026-12-01", "end": null },
+    { "id": "flamefixx-dfx-decking", "topic": "decking", "placement": "exclusive",
+      "brand": "FLAMEfixx", "product": "dFx Treated Pine Decking",
+      "line": "Coated treated pine decking, 90 x 22 mm.", "bal": "40",
+      "url": "https://bushfireproducts.com.au/flamefixx/flamefixx-dfx-treated-pine-decking",
+      "start": "2026-12-01", "end": null },
+    { "id": "tba-firefly-roof", "topic": "roofs", "placement": "exclusive",
+      "brand": "TBA FIREFLY", "product": "BAL FZ Roof System",
+      "line": "Protection for the roof, fascia, eaves, box gutter, valley and barge.", "bal": "FZ",
+      "url": "https://bushfireproducts.com.au/tba-firefly/bal-fz-roof-system",
+      "start": "2026-12-01", "end": null }
+  ]
+}

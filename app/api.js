@@ -3,15 +3,15 @@
 // server on Windows; here those requests are answered in the browser:
 // copies and indexes in IndexedDB, clauses found with PDF.js, page images drawn
 // onto canvases. Nothing is uploaded anywhere; only the licence check goes online.
-import * as pdfjs from './pdf.min.mjs?v=bcc-web-0.1.3';
-import { loadSource } from '../engine/pdfsource.js?v=bcc-web-0.1.3';
-import { Source, buildEdition, EDITIONS } from '../engine/build.js?v=bcc-web-0.1.3';
-import { search, diff, summarise } from '../engine/compare.js?v=bcc-web-0.1.3';
-import { detect, editionNote, missingAmendments, applyNsw, applyAmendmentNotes } from '../engine/notes.js?v=bcc-web-0.1.3';
-import * as store from './store.js?v=bcc-web-0.1.3';
-import * as licence from './licence.js?v=bcc-web-0.1.3';
+import * as pdfjs from './pdf.min.mjs?v=bcc-web-0.1.4';
+import { loadSource } from '../engine/pdfsource.js?v=bcc-web-0.1.4';
+import { Source, buildEdition, EDITIONS } from '../engine/build.js?v=bcc-web-0.1.4';
+import { search, diff, summarise } from '../engine/compare.js?v=bcc-web-0.1.4';
+import { detect, editionNote, missingAmendments, applyNsw, applyAmendmentNotes } from '../engine/notes.js?v=bcc-web-0.1.4';
+import * as store from './store.js?v=bcc-web-0.1.4';
+import * as licence from './licence.js?v=bcc-web-0.1.4';
 
-pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs?v=bcc-web-0.1.3', import.meta.url).href;
+pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs?v=bcc-web-0.1.4', import.meta.url).href;
 
 const ENGINE_VERSION = 6;                 // bump to rebuild every saved index
 const PRODUCT = { name: 'BAL Check & Compare', byo: true, version: '0.1 (web)' };
@@ -208,4 +208,6 @@ window.openPdf = async (src, page) => {
   if (win) win.location.href = url; else location.href = url;
 };
 
-window.BAL = { ready, setProgress: (f) => { progress = f; } };
+window.BAL = { ready, setProgress: (f) => { progress = f; },
+  // a clause's text (the interface's copy leaves it out); used by the sponsored strip
+  clauseText: (edId, cid) => (EDS[edId] && EDS[edId].clauses[cid] && EDS[edId].clauses[cid].text) || '' };

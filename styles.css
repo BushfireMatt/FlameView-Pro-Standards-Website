@@ -166,6 +166,8 @@ table.eds td:first-child { font-family: var(--serif); font-weight: 700; color: v
 /* footer */
 .footer { padding: 44px 0 36px; text-align: center; border-top: 1px solid var(--line); }
 .foot-brand { font-family: var(--serif); font-weight: 700; font-size: 19px; color: var(--navy); margin-bottom: 10px; }
+.footer .more { font-size: 14.5px; margin-bottom: 10px; }
+.footer .more a { color: var(--navy); font-weight: 600; }
 .footer .fine { font-size: 13px; color: var(--muted); max-width: 780px; margin: 0 auto 8px; }
 
 /* grid children may shrink below their content (wide screenshots) */

@@ -220,3 +220,5 @@ table.eds td:first-child { font-family: var(--serif); font-weight: 700; color: v
   .nav-links li { width: 100%; } .nav-links a { display: block; padding: 10px 0; }
   .nav-links .btn-nav { display: inline-block; margin-top: 6px; }
 }
+
+.footer .fine a { color: inherit; text-decoration: underline; }

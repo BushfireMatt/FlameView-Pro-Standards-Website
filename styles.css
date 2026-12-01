@@ -34,7 +34,9 @@ h1, h2 { font-family: var(--serif); font-weight: 700; letter-spacing: -0.01em; }
 h3 { font-family: var(--sans); font-weight: 600; }
 
 /* brand: name over the six BAL colours */
-.brand { text-decoration: none; display: inline-flex; flex-direction: column; gap: 5px; }
+.brand { text-decoration: none; display: inline-flex; align-items: center; }
+.brand img { height: 34px; width: auto; display: block; }
+.foot-brand img { height: 28px; width: auto; display: inline-block; }
 .brand-name { font-family: var(--serif); font-weight: 700; font-size: 21px; color: var(--navy); white-space: nowrap; }
 .amp { color: var(--ember); }
 .balbar, .balstrip { display: flex; }
@@ -182,7 +184,7 @@ table.eds td:first-child { font-family: var(--serif); font-weight: 700; color: v
                background: var(--paper); border-bottom: 1px solid var(--line); padding: 6px 16px 14px; }
   .nav-links.open { display: flex; }
   .nav-links li { width: 100%; } .nav-links a { display: block; padding: 10px 0; }
-  .brand-name { font-size: 19px; }
+  .brand img { height: 28px; }
   .hero { padding-top: 104px; }
   .who, .steps, .needs, .features, .form .row { grid-template-columns: 1fr; }
   .section { padding: 60px 0; }

@@ -166,8 +166,6 @@ table.eds td:first-child { font-family: var(--serif); font-weight: 700; color: v
 /* footer */
 .footer { padding: 44px 0 36px; text-align: center; border-top: 1px solid var(--line); }
 .foot-brand { font-family: var(--serif); font-weight: 700; font-size: 19px; color: var(--navy); margin-bottom: 10px; }
-.footer .more { font-size: 14.5px; margin-bottom: 10px; }
-.footer .more a { color: var(--navy); font-weight: 600; }
 .footer .fine { font-size: 13px; color: var(--muted); max-width: 780px; margin: 0 auto 8px; }
 
 /* grid children may shrink below their content (wide screenshots) */
@@ -181,15 +179,44 @@ table.eds td:first-child { font-family: var(--serif); font-weight: 700; color: v
 }
 @media (max-width: 760px) {
   .container { padding: 0 16px; }
-  .nav-toggle { display: block; }
-  .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0;
-               background: var(--paper); border-bottom: 1px solid var(--line); padding: 6px 16px 14px; }
-  .nav-links.open { display: flex; }
-  .nav-links li { width: 100%; } .nav-links a { display: block; padding: 10px 0; }
   .brand img { height: 28px; }
   .hero { padding-top: 104px; }
   .who, .steps, .needs, .features, .form .row { grid-template-columns: 1fr; }
   .section { padding: 60px 0; }
   .form { padding: 18px; }
   table.eds td:first-child { white-space: normal; }
+}
+
+/* Need BAL building materials? (Bushfire Products) */
+.materials { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: center; }
+.materials-text h2 { font-size: clamp(25px, 2.8vw, 33px); margin-bottom: 14px; }
+.materials-text p { font-size: 16.5px; margin-bottom: 14px; }
+.materials-text .btn { margin-top: 6px; }
+.materials-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 24px;
+                  box-shadow: 0 12px 32px rgba(27,36,48,.10); text-align: center; }
+.mc-title { font-family: var(--serif); font-weight: 700; font-size: 20px; color: var(--navy); margin-bottom: 18px; }
+.mc-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; flex-wrap: wrap; }
+.bal { display: inline-block; padding: 7px 12px; border-radius: 6px; font-weight: 700; font-size: 14px; color: #1B2430; }
+.bal.b125 { background: var(--bal-125); } .bal.b19 { background: var(--bal-19); } .bal.b29 { background: var(--bal-29); }
+.bal.b40 { background: var(--bal-40); color: #fff; } .bal.bfz { background: var(--bal-fz); color: #fff; }
+.mc-note { color: var(--muted); font-size: 14px; margin-top: 12px; }
+.materials > * { min-width: 0; }
+@media (max-width: 980px) { .materials { grid-template-columns: 1fr; } }
+
+/* visitor counter (footer) */
+.visitor-counter { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; margin: 4px 0 12px;
+                   background: var(--surface); border: 1px solid var(--line); border-radius: 100px; }
+.visitor-counter svg { width: 16px; height: 16px; color: var(--ember); }
+.visitor-counter #visitorCount { font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; min-width: 20px; text-align: center; }
+.counter-label { font-size: 13px; color: var(--muted); }
+
+/* menu: one line on wide screens; the menu button below laptop width */
+.nav-links a { white-space: nowrap; }
+@media (max-width: 1100px) {
+  .nav-toggle { display: block; }
+  .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0;
+               background: var(--paper); border-bottom: 1px solid var(--line); padding: 6px 16px 14px; }
+  .nav-links.open { display: flex; }
+  .nav-links li { width: 100%; } .nav-links a { display: block; padding: 10px 0; }
+  .nav-links .btn-nav { display: inline-block; margin-top: 6px; }
 }

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 
@@ -22,6 +22,7 @@
         <li><a href="#who">Who it's for</a></li>
         <li><a href="#features">Features</a></li>
         <li><a href="#how">How it works</a></li>
+        <li><a href="#materials">Need BAL building materials?</a></li>
         <li><a href="#faq">FAQ</a></li>
         <li><a href="#contact" class="btn btn-nav">Register interest</a></li>
       </ul>
@@ -100,7 +101,7 @@
       <h2 class="section-title">How it works</h2>
       <p class="section-sub">Your copies of the Standard stay yours, on your computer.</p>
       <ol class="steps">
-        <li><h3>Have your copies ready</h3><p>Save your PDF copies of AS 3959 somewhere easy to find. AS 3959:2018 is free from Standards Australia; earlier editions can be bought from them.</p></li>
+        <li><h3>Have your copies ready</h3><p>Save your PDF copies of AS 3959 somewhere easy to find. Copies can be bought from Standards Australia.</p></li>
         <li><h3>Install and add them</h3><p>Install the program on your PC, add the app to your Mac's Dock, or add it to your iPad's Home Screen. Enter your licence key, then add your PDFs on the welcome screen. It works out which edition and amendment each one is.</p></li>
         <li><h3>Look up and compare</h3><p>Pick a BAL and go. Add another edition, or a newer copy, any time with <strong>Manage standards</strong>.</p></li>
       </ol>
@@ -108,7 +109,7 @@
         <figure class="split-shot"><div class="frame"><img src="img/setup.png" alt="The Your standards screen, listing each edition added and where to get the others" width="1440" height="1000" loading="lazy"></div></figure>
         <div class="split-text">
           <h2>Your copies, your computer</h2>
-          <p>BAL Check &amp; Compare includes no part of AS 3959. It reads the PDF copies you've bought (or the free 2018 copy) on your own computer. They are never uploaded or shared.</p>
+          <p>BAL Check &amp; Compare includes no part of AS 3959. It reads the PDF copies you've bought, on your own device. They are never uploaded or shared.</p>
           <p>If you own the Standard, you can use it here.</p>
         </div>
       </div>
@@ -122,7 +123,7 @@
         <table class="eds">
           <thead><tr><th>Edition</th><th>Amendments it knows</th><th>Where to get it</th></tr></thead>
           <tbody>
-            <tr><td>AS 3959:2018</td><td>Amendment 1 (June 2019), Amendment 2 (December 2020)</td><td>Free from Standards Australia</td></tr>
+            <tr><td>AS 3959:2018</td><td>Amendment 1 (June 2019), Amendment 2 (December 2020)</td><td>Buy from Standards Australia</td></tr>
             <tr><td>DR AS 3959:2025</td><td>Public comment draft, not in force</td><td>Standards Australia, during public comment</td></tr>
             <tr><td>AS 3959-2009</td><td>Amendments 1, 2 and 3 (November 2009 to November 2011)</td><td>Buy from Standards Australia</td></tr>
             <tr><td>AS 3959-1999</td><td>Amendments 1 and 2 (December 2000, June 2001)</td><td>Buy from Standards Australia</td></tr>
@@ -151,6 +152,32 @@
           <button class="btn btn-primary" id="buyBtn">Buy now</button>
           <p class="price-fine">Secure card payment by Stripe. Your licence key and download link arrive by email straight away. Prices in Australian dollars; GST does not apply.</p>
           <p class="form-msg" id="buyMsg" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="materials" class="section section-tint">
+    <div class="container">
+      <div class="materials">
+        <div class="materials-text">
+          <h2>Need BAL building materials?</h2>
+          <p>Once you know what a BAL requires, Bushfire Products helps you find the products that meet it.
+             It's a free online catalogue of building products rated for bushfire-prone areas.</p>
+          <ul class="ticks">
+            <li>Windows, doors, shutters, roofing, cladding, decking, screens, coatings and more</li>
+            <li>Search by BAL, from BAL-12.5 to BAL-FZ, and see the products rated for that level or higher</li>
+            <li>Hundreds of products from well over 100 brands</li>
+            <li>Ratings checked against the manufacturer's own literature</li>
+            <li>For builders, architects, building designers, certifiers and owner-builders</li>
+          </ul>
+          <p><a class="btn btn-primary" href="https://bushfireproducts.com.au" target="_blank" rel="noopener">Visit bushfireproducts.com.au</a></p>
+        </div>
+        <div class="materials-card" aria-hidden="true">
+          <div class="mc-title">bushfireproducts.com.au</div>
+          <div class="mc-row"><span class="bal b125">BAL-12.5</span><span class="bal b19">BAL-19</span><span class="bal b29">BAL-29</span></div>
+          <div class="mc-row"><span class="bal b40">BAL-40</span><span class="bal bfz">BAL-FZ</span></div>
+          <div class="mc-note">Find products rated for your BAL</div>
         </div>
       </div>
     </div>
@@ -209,11 +236,14 @@
     <div class="container">
       <p class="foot-brand"><img src="img/logo-wide-96.png" alt="BAL Check &amp; Compare" width="232" height="28"></p>
       <p class="fine">AS 3959 is published by Standards Australia. BAL Check &amp; Compare is not affiliated with or endorsed by Standards Australia, and includes no part of the Standard. It shows and compares requirements; it does not assess or certify a design. Notes are summaries, not the Standard's wording, and are not professional advice.</p>
-      <p class="more">More bushfire tools and products: <a href="https://bushfireproducts.com.au" target="_blank" rel="noopener">bushfireproducts.com.au</a></p>
+      <div class="visitor-counter" aria-label="Visitor count">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span id="visitorCount">&mdash;</span><span class="counter-label">visitors</span>
+      </div>
       <p class="fine">&copy; 2026 Four by Four Pty Ltd</p>
     </div>
   </footer>
 
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>

@@ -93,4 +93,23 @@
         btn.disabled = false; btn.textContent = 'Send';
       });
   });
+
+  // ── Visitor counter (CounterAPI v2, same workspace as the FlameView Pro sites) ──
+  // Counts each browser session once; later page loads in the session only read the total.
+  var counterEl = document.getElementById('visitorCount');
+  if (counterEl) {
+    var counterUrl = 'https://api.counterapi.dev/v2/flameviewpro/balcheckcompare-website-visits';
+    var counted = false;
+    try { counted = sessionStorage.getItem('bccVisitCounted') === '1'; } catch (e) {}
+    // unique tag per call: the service's network caches identical requests, which would drop counts
+    var noCache = '?t=' + Date.now() + Math.floor(Math.random() * 1e6);
+    fetch((counted ? counterUrl : counterUrl + '/up') + noCache, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (body) {
+        try { sessionStorage.setItem('bccVisitCounted', '1'); } catch (e) {}
+        var n = body && body.data && body.data.up_count;
+        if (typeof n === 'number' && n > 0) counterEl.textContent = n.toLocaleString();
+      })
+      .catch(function () {});
+  }
 })();

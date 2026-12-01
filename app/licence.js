@@ -1,4 +1,4 @@
-// Licence check for BAL Check & Compare (web/iPad version) — a port of the
+// Licence check for BAL Check & Compare — a port of the
 // FlameView Pro GIS licence client (bps-plugin-api/client/bps_license.py),
 // product key "fvp_standards". Same server, same keys, same signed tokens:
 //  - checked online at start-up and again after 12 hours;
@@ -8,7 +8,7 @@
 // The token signature is checked with the server's PUBLIC key, so a copied or
 // edited token can't unlock it. Pure JS (own SHA-256 + BigInt RSA) so it also
 // works where the browser's crypto API isn't available (plain http on a LAN).
-import * as store from './store.js?v=bcc-web-0.1.5';
+import * as store from './store.js?v=bcc-web-0.1.6';
 
 export const PRODUCT = 'fvp_standards';
 const DEFAULT_BASE_URL = 'https://api.flameviewprogis.com.au';
@@ -130,12 +130,18 @@ export async function check() {
     return Status(true, 'ok (recent check)', { exp: payload.exp });
   }
   let resp;
+  // give up after 12 s: on a weak or sign-in Wi-Fi the request can hang for minutes,
+  // which used to leave the app stuck on its loading screen
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 12000) : null;
   try {
     resp = await fetchNative((await baseUrl()).replace(/\/$/, '') + '/api/activate', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ api_key: key, product: PRODUCT, machine_id: await machineId(), machine_info: machineInfo() }),
+      signal: ctl ? ctl.signal : undefined,
     });
   } catch (e) { return offlineCheck(); }               // no connection: trust the saved licence
+  finally { if (timer) clearTimeout(timer); }
   let data = {};
   try { data = await resp.json(); } catch (e) { /* not JSON */ }
   if (!resp.ok) {
@@ -152,13 +158,17 @@ export async function check() {
   return Status(true, 'ok', { exp: p.exp });
 }
 
-let cache = null, cacheAt = 0;
-export async function status(force = false) {
+let cache = null, cacheAt = 0, checking = null;
+export function status(force = false) {
   const keep = cache && cache.ok ? RECHECK_SECS : 60;
-  if (cache && !force && nowS() - cacheAt < keep) return cache;
-  try { cache = await check(); } catch (e) { cache = Status(false, "The licence couldn't be checked (" + e.message + ')'); }
-  cacheAt = nowS();
-  return cache;
+  if (cache && !force && nowS() - cacheAt < keep) return Promise.resolve(cache);
+  // several parts of the app ask at once at start-up: they share one check
+  if (!checking) {
+    checking = check()
+      .catch((e) => Status(false, "The licence couldn't be checked (" + e.message + ')'))
+      .then((st) => { cache = st; cacheAt = nowS(); checking = null; return st; });
+  }
+  return checking;
 }
 export async function setKey(key) {
   key = (key || '').trim();

@@ -260,8 +260,8 @@
 </main>
 
 <script type="module">
-import './api.js?v=bcc-web-0.1.5';
-import './sponsors.js?v=bcc-web-0.1.5';
+import './api.js?v=bcc-web-0.1.6';
+import './sponsors.js?v=bcc-web-0.1.6';
 let DATA = null;
 const S = { ed: null, group: null, cid: null, cmp: null, view: "pages", results: null, query: "" };
 // NSW switch: on = AS 3959 as varied in NSW (PBP 2019 s 7.5.2); off = AS 3959 as written
@@ -365,7 +365,7 @@ function renderGroups() {
   if (ed.missing) {
     const w = el("span", "misschip", "\u26a0 Your copy is missing an amendment");
     w.title = ed.missing + " Click to manage your standards."; w.style.order = 99; w.style.marginLeft = "auto";
-    w.onclick = () => { if (PRODUCT.byo) openSetup(false); else alert(ed.missing); };
+    w.onclick = () => openSetup(false);
     box.appendChild(w);
   }
   for (const g of ed.groups) {
@@ -592,14 +592,14 @@ function paneSummary(panes, ed, c, ted, tc) {
 let diffToken = 0;
 function renderPanes() {
   const panes = $("panes"); panes.innerHTML = ""; const ed = edition(S.ed);
-  if (window.renderSponsor) window.renderSponsor($("sponsor"), ed.available ? ed : null, S.cid);
+  try { if (window.renderSponsor) window.renderSponsor($("sponsor"), ed.available ? ed : null, S.cid); } catch (e) { /* adverts never block the Standard */ }
   if (!ed.available) {
     if (PRODUCT.byo) {
       const box = el("div", "empty", "You haven't added your copy of " + ed.cite + " yet. ");
       const b = el("button", "primary", "Add your copy"); b.onclick = () => openSetup(false);
       box.appendChild(el("br")); box.appendChild(el("br")); box.appendChild(b); panes.appendChild(box);
     } else {
-      panes.appendChild(el("div", "empty", "No copy of " + ed.cite + " is loaded. Save the PDF as  standards\\" + ed.expects + "  in the app folder, run  python build_index.py  and refresh this page."));
+      panes.appendChild(el("div", "empty", "No copy of " + ed.cite + " is loaded."));
     }
     return;
   }
@@ -782,9 +782,22 @@ window.BAL.setProgress((name, i, n) => {
   const b = document.getElementById("bootMsg"); if (b) b.textContent = t;
   const busy = document.querySelector("#setupMsgs .m.busy"); if (busy) busy.textContent = t;
 });
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  // update ready: a new release has downloaded in full and taken over. Offer a
+  // reload so the page isn't left running the old files against the new set.
+  const hadOne = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadOne || document.getElementById("updateBar")) return;
+    const bar = el("div", "", "A new version of BAL Check & Compare is ready. ");
+    bar.id = "updateBar";
+    bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:50;background:#1F4E79;color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:14px";
+    const b = el("button", "", "Reload now");
+    b.style.cssText = "margin-left:8px;padding:5px 14px;border:0;border-radius:6px;background:#fff;color:#1F4E79;font-weight:600;cursor:pointer";
+    b.onclick = () => location.reload();
+    bar.appendChild(b); document.body.appendChild(bar);
+  });
   navigator.serviceWorker.register('sw.js').catch(() => {});
-window.BAL_render = () => { try { renderPanes(); } catch (e) { /* not ready */ } };
+}
 window.BAL.ready.finally(() => { document.getElementById("boot").hidden = true; });
 const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 if (/iPad|iPhone|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && !standalone)
@@ -815,6 +828,14 @@ fetch("/api/product").then(r => r.ok ? r.json() : PRODUCT).catch(() => PRODUCT).
     if (last.cid && ed.clauses[last.cid] && ed.clauses[last.cid].group === S.group) S.cid = last.cid;
     render();
   }
+}).catch((e) => {
+  // start-up failed (storage unavailable, a damaged saved copy...): say so, don't leave a blank screen
+  console.error(e);
+  document.getElementById("boot").hidden = true;
+  const box = el("div", "empty", "BAL Check & Compare couldn't start. Check that this browser allows the site to store data (private browsing blocks it), then reload. ");
+  const b = el("button", "primary", "Reload"); b.onclick = () => location.reload();
+  box.appendChild(el("br")); box.appendChild(el("br")); box.appendChild(b);
+  const panes = $("panes"); panes.innerHTML = ""; panes.appendChild(box);
 });
 window.addEventListener('hashchange', () => location.reload());
 </script>

@@ -4,12 +4,24 @@
 // up is sent anywhere. A click opens the product on bushfireproducts.com.au with
 // utm tags, so clicks are counted in that site's Google Analytics.
 // Who is sponsored, for which topic, is managed in the Bushfire Products admin
-// (portal, BAL Check tab) and read from its public feed; sponsors.json is the
-// fallback if that can't be reached.
+// (portal, BAL Check tab) and read from its public feed. The last list received
+// is kept on the device for when it is offline.
+//
+// Nothing in here may ever stop a clause being shown: every entry point is
+// wrapped, and a bad rule typed into the admin only switches that topic off.
 
 const BAL_RANK = { 'LOW': 0, '12.5': 1, '19': 2, '29': 3, '40': 4, 'FZ': 5 };
 const HIDE_DAYS = 30;                       // the x hides that topic this long
-let FEED = null;
+const KEEP_DAYS = 14;                       // how long a saved list is used offline
+const SAVED = 'bcc_sponsor_feed';
+// The products site's public feed (Supabase). The publishable key is public by design:
+// it only allows what the site's row-level security allows anyone to read.
+const FEED_API = 'https://oikvnfcmxptafgkcpxfb.supabase.co/rest/v1/';
+const FEED_KEY = 'sb_publishable_RsMY-WlibxNjByOqRyn6mw_sd2cfv5S';
+
+let FEED = null;                            // { topics: [{id, name, label, text}], sponsors: [...] }
+let shown = null;                           // what the interface last asked for: { box, ed, cid }
+let lastKey = '';
 
 const rank = (b) => BAL_RANK[String(b || '').replace(/^BAL-?/i, '').toUpperCase()] ?? -1;
 const today = () => new Date().toISOString().slice(0, 10);
@@ -19,54 +31,62 @@ const store = {
   sget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
   sset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } },
 };
+const regex = (src) => { if (!src) return null; try { return new RegExp(src, 'i'); } catch (e) { return null; } };
 
-// The products site's public feed (Supabase). The publishable key is public by design:
-// it only allows what the site's row-level security allows anyone to read.
-const FEED_API = 'https://oikvnfcmxptafgkcpxfb.supabase.co/rest/v1/';
-const FEED_KEY = 'sb_publishable_RsMY-WlibxNjByOqRyn6mw_sd2cfv5S';
-
-async function fromProductsSite() {
-  const get = async (q) => {
-    const r = await fetch(FEED_API + q, { headers: { apikey: FEED_KEY }, cache: 'no-cache' });
-    if (!r.ok) throw new Error(r.status);
-    return r.json();
-  };
-  const [topics, rows] = await Promise.all([
-    get('balcheck_topics?select=id,name,label_regex,text_regex&order=sort'),
-    get('balcheck_feed?select=*'),
-  ]);
+// Turn the feed's rows into what the strip uses, compiling each topic's rules once.
+function prepare(topics, rows) {
   const tidy = (brand) => brand.replace(/\s+(pty\.?\s*ltd|limited|ltd|pty)\.?$/i, '');
   return {
-    topics: topics.map(t => ({ id: t.id, name: t.name, label: t.label_regex, text: t.text_regex })),
+    topics: topics.map(t => ({ id: t.id, name: t.name || t.id, label: regex(t.label_regex), text: regex(t.text_regex) }))
+      .filter(t => t.label || t.text),
     sponsors: rows.map(r => {
       const brand = tidy(r.brand || '');
       let product = r.product || '';
       if (brand && product.toLowerCase().startsWith(brand.toLowerCase() + ' ')) product = product.slice(brand.length + 1);
       const bal = (r.bal_ratings || []).reduce((best, b) => rank(b) > rank(best) ? b : best, '');
-      return { id: r.id, topic: r.topic, placement: r.placement, brand, product, line: r.line,
+      return { id: r.id, topic: r.topic, placement: r.placement, brand, product, line: r.line || '',
                bal: String(bal).replace(/^BAL-?/i, ''), url: r.url, start: r.start_date, end: r.end_date };
-    }),
+    }).filter(s => /^https:\/\//.test(s.url || '')),
   };
 }
 
 async function load() {
-  try { FEED = await fromProductsSite(); }
-  catch (e) {
-    try {
-      const r = await fetch(new URL('./sponsors.json', import.meta.url), { cache: 'no-cache' });
-      if (r.ok) FEED = await r.json();
-    } catch (e2) { /* offline: no strip */ }
-  }
-  if (window.BAL_render) window.BAL_render();   // draw the strip once the list arrives
+  // straight away: the list saved last time, so the strip works offline and at once
+  try {
+    const saved = JSON.parse(store.get(SAVED) || 'null');
+    if (saved && Date.now() - saved.at < KEEP_DAYS * 86400000) FEED = prepare(saved.topics, saved.rows);
+  } catch (e) { /* no saved list */ }
+  redraw();
+  // then the current list (8 s limit: a hung request must not sit there for minutes)
+  try {
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), 8000) : null;
+    const get = async (q) => {
+      const r = await fetch(FEED_API + q, { headers: { apikey: FEED_KEY }, cache: 'no-cache', signal: ctl ? ctl.signal : undefined });
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    };
+    const [topics, rows] = await Promise.all([
+      get('balcheck_topics?select=id,name,label_regex,text_regex&order=sort'),
+      get('balcheck_feed?select=*'),
+    ]);
+    if (timer) clearTimeout(timer);
+    if (!Array.isArray(topics) || !Array.isArray(rows)) return;
+    FEED = prepare(topics, rows);
+    store.set(SAVED, JSON.stringify({ at: Date.now(), topics, rows }));
+    redraw();
+  } catch (e) { /* offline or the feed is down: keep the saved list, or no strip */ }
 }
 
 function topicFor(edId, cid, group, c) {
   if (!FEED || !group || !c || (group.kind !== 'bal' && group.kind !== 'general')) return null;
-  const text = (window.BAL && window.BAL.clauseText) ? window.BAL.clauseText(edId, cid) : (c.text || '');
+  let text = null;                          // fetched only if a topic needs it
   for (const t of FEED.topics) {
-    const inLabel = t.label && new RegExp(t.label, 'i').test(c.label || '');
-    const inText = t.text && new RegExp(t.text, 'i').test(text);
-    if (inLabel || inText) return t;
+    if (t.label && t.label.test(c.label || '')) return t;
+    if (t.text) {
+      if (text === null) text = (window.BAL && window.BAL.clauseText) ? window.BAL.clauseText(edId, cid) : (c.text || '');
+      if (t.text.test(text)) return t;
+    }
   }
   return null;
 }
@@ -92,39 +112,47 @@ function hidden(topic) {
   return t && Date.now() - t < HIDE_DAYS * 86400000;
 }
 
-// Called by the interface whenever it redraws. box = the strip's container.
-let last = '';
-window.renderSponsor = function (box, ed, cid) {
-  if (!box) return;
+const esc = (t) => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const empty = (box) => { box.innerHTML = ''; box.hidden = true; };
+
+function draw(box, ed, cid) {
   const c = ed && cid ? ed.clauses[cid] : null;
   const group = c ? ed.groups.find(g => g.id === c.group) : null;
   const topic = topicFor(ed && ed.id, cid, group, c);
-  const here = (ed && ed.id) + ':' + cid;
-  if (!topic || hidden(topic)) { box.innerHTML = ''; box.hidden = true; last = here; return; }
-  if (here === last && box.childElementCount) return;   // same clause: keep the same advert
-  last = here;
+  const here = (ed && ed.id) + ':' + cid + ':' + (topic ? topic.id : '');
+  if (!topic || hidden(topic)) { empty(box); lastKey = here; return; }
+  if (here === lastKey && box.childElementCount) return;   // same clause: keep the same advert
+  lastKey = here;
   const s = pick(topic, group);
-  if (!s) { box.innerHTML = ''; box.hidden = true; return; }
+  if (!s) { empty(box); return; }
   const url = new URL(s.url);
   url.searchParams.set('utm_source', 'balcheck');
   url.searchParams.set('utm_medium', 'sponsored_strip');
   url.searchParams.set('utm_campaign', topic.id);
   url.searchParams.set('utm_content', s.id);
-  const esc = (t) => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-  const bal = s.bal ? (String(s.bal).toUpperCase() === 'FZ' ? 'up to BAL-FZ' : 'up to BAL-' + s.bal) : '';
+  const bal = s.bal ? (s.bal.toUpperCase() === 'FZ' ? 'up to BAL-FZ' : 'up to BAL-' + s.bal) : '';
   box.innerHTML =
     `<a class="sp-link" href="${esc(url.href)}" target="_blank" rel="noopener sponsored">` +
     `<span class="sp-tag">Sponsored</span>` +
     `<span class="sp-name"><b>${esc(s.brand)}</b> ${esc(s.product)}</span>` +
     (bal ? `<span class="sp-bal">${esc(bal)}</span>` : '') +
-    `<span class="sp-line">${esc(s.line || '')}</span>` +
+    `<span class="sp-line">${esc(s.line)}</span>` +
     `<span class="sp-go">View on Bushfire Products &rarr;</span></a>` +
     `<button class="sp-x" title="Hide ${esc(topic.name.toLowerCase())} adverts for ${HIDE_DAYS} days" aria-label="Hide">&times;</button>`;
   box.hidden = false;
   box.querySelector('.sp-x').onclick = () => {
     store.set('bcc_sponsor_hide_' + topic.id, String(Date.now()));
-    box.innerHTML = ''; box.hidden = true;
+    empty(box);
   };
+}
+
+// Called by the interface whenever it redraws. box = the strip's container.
+window.renderSponsor = function (box, ed, cid) {
+  if (!box) return;
+  shown = { box, ed, cid };
+  try { draw(box, ed, cid); } catch (e) { try { empty(box); } catch (e2) { /* ignore */ } }
 };
+// When the list arrives, fill in the strip only: the clause on screen is not redrawn.
+function redraw() { if (shown) window.renderSponsor(shown.box, shown.ed, shown.cid); }
 
 load();

@@ -168,6 +168,14 @@
   #boot { position: fixed; inset: 0; background: var(--bg); z-index: 70; display: flex; align-items: center; justify-content: center;
           flex-direction: column; gap: 10px; color: var(--muted); }
   #boot[hidden] { display: none; }
+  .devbox { border: 1px solid #d5d9df; border-radius: 6px; padding: 10px 12px; margin: 8px 0 12px; background: #fff; }
+  .devbox .devhead { margin: 0 0 6px; font-weight: bold; }
+  .devbox table.devs { width: 100%; border-collapse: collapse; margin: 0 0 6px; }
+  .devbox table.devs td { padding: 6px 4px; border-top: 1px solid #eef0f3; vertical-align: middle; }
+  .devbox table.devs td.act { text-align: right; }
+  .devbox .small { color: var(--muted); font-size: 13px; }
+  .devbox .devthis { margin-left: 8px; font-size: 11.5px; padding: 1px 7px; border-radius: 10px; background: #e3edf7; color: #1F4E79; }
+  .devbox button:disabled { opacity: .45; cursor: not-allowed; }
   .homehint { background: #eef4fb; border: 1px solid #c9dbee; border-radius: 6px; padding: 8px 12px; margin: 10px 0 0; font-size: 13.5px; }
   /* setup / Manage standards (sold version) */
   #manage { margin-left: auto; border: 1px solid rgba(255,255,255,.6); background: transparent; color: #fff;
@@ -234,8 +242,9 @@
     <label for="lkey" style="font-weight:bold">Licence key</label>
     <input id="lkey" type="text" autocomplete="off" spellcheck="false" placeholder="Paste the key from your welcome email">
     <div id="licMsg"></div>
+    <div id="licDevices" class="devbox" hidden></div>
     <p style="color:var(--muted);margin-top:12px">Your licence key is in your welcome email.
-       No key yet? Contact <a href="mailto:support@flameviewpro.com.au">support@flameviewpro.com.au</a>.
+       No key yet? Use the <a href="../#contact" target="_blank" rel="noopener">contact form</a> on the BAL Check &amp; Compare website.
        The key is checked online, so this device needs an internet connection the first time.</p>
     <p style="color:var(--muted);font-size:13px">Activating means you accept the <a href="https://api.flameviewprogis.com.au/terms/bal-check" target="_blank" rel="noopener">licence agreement and disclaimer</a>: this program is an aid only and does not replace the Standard or expert advice.</p>
     <div class="setup-actions"><button class="btn" id="licCancel" hidden>Cancel</button><button class="primary" id="licGo">Activate</button></div>
@@ -245,7 +254,8 @@
   <div class="setup-box">
     <h2 id="setupTitle">Your standards</h2>
     <p class="lead">This program shows AS 3959 from your own copies of the Standard. Your copies stay on this device. They are never uploaded or shared.</p>
-    <div class="licline" id="licLine" hidden><span class="grow" id="licText"></span><button class="btn" id="licChange">Change licence key</button></div>
+    <div class="licline" id="licLine" hidden><span class="grow" id="licText"></span><button class="btn" id="devShow">Your devices</button><button class="btn" id="licChange" style="margin-left:6px">Change licence key</button></div>
+    <div id="devBox" class="devbox" hidden></div>
     <h3>1. Have your PDF copies ready</h3>
     <p>Save each copy somewhere easy to find, such as your Desktop or Downloads folder. Use the PDF file as supplied by Standards Australia, not a scan or a printout. You don't need every edition: add the ones you have.</p>
     <table class="lib"><thead><tr><th>Edition</th><th>Your copy</th><th>Where to get it</th><th></th></tr></thead><tbody id="libRows"></tbody></table>
@@ -280,8 +290,8 @@
 </main>
 
 <script type="module">
-import './api.js?v=bcc-web-0.1.11';
-import './sponsors.js?v=bcc-web-0.1.11';
+import './api.js?v=bcc-web-0.1.12';
+import './sponsors.js?v=bcc-web-0.1.12';
 let DATA = null;
 const S = { ed: null, group: null, cid: null, cmp: null, view: "pages", results: null, query: "" };
 // NSW switch: on = AS 3959 as varied in NSW (2018: PBP 2019 s 7.5.2; 2009: PBP 2006 Addendum, Appendix 3); off = AS 3959 as written
@@ -755,7 +765,23 @@ function showLicence(d, canCancel) {
     : PRODUCT.name + " needs a licence key. You only need to enter it once on this device.";
   $("licMsg").innerHTML = ""; $("lkey").value = "";
   $("licCancel").hidden = !canCancel;
-  $("lic").hidden = false; setTimeout(() => $("lkey").focus(), 50);
+  $("lic").hidden = false;
+  licSeats(!!(d && d.seats));
+}
+// "all your devices are in use": the screen is about choosing a device to remove,
+// so the key box steps aside (a link brings it back for a different key)
+function licSeats(on) {
+  $("lic").querySelector("h2").textContent = on ? "All your devices are in use" : "Enter your licence key";
+  for (const e of [$("lic").querySelector("label[for=lkey]"), $("lkey"), $("licGo")]) e.hidden = on;
+  let other = $("licOther");
+  if (!other) {
+    other = el("a", "", "Use a different licence key"); other.id = "licOther"; other.href = "#";
+    other.style.cssText = "display:inline-block;margin-top:8px;font-size:13px";
+    other.onclick = (ev) => { ev.preventDefault(); licSeats(false); };
+    $("licDevices").after(other);
+  }
+  other.hidden = !on;
+  if (on) renderDevices($("licDevices"), true); else { $("licDevices").hidden = true; setTimeout(() => $("lkey").focus(), 50); }
 }
 function ensureLicence() {
   return fetch("/api/licence").then(r => r.json()).then(d => {
@@ -771,8 +797,12 @@ function activate() {
   fetch("/api/licence", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }) })
     .then(r => r.json()).then(d => {
       LIC = d; m.remove();
-      if (!d.ok) { $("licMsg").appendChild(el("div", "m bad", d.reason || "That key didn't work.")); return; }
-      $("lic").hidden = true; updateLicLine();
+      if (!d.ok) {
+        $("licMsg").appendChild(el("div", "m bad", d.reason || "That key didn't work."));
+        licSeats(!!d.seats);
+        return;
+      }
+      $("lic").hidden = true; $("licDevices").hidden = true; updateLicLine();
       if (licWaiter) { const w = licWaiter; licWaiter = null; w(); }
     }).catch(() => { m.remove(); $("licMsg").appendChild(el("div", "m bad", "Couldn't reach the licence server. Check the internet connection and try again.")); })
     .finally(() => { $("licGo").disabled = false; });
@@ -781,6 +811,71 @@ function updateLicLine() {
   if (!PRODUCT.byo || !LIC) return;
   $("licLine").hidden = false; $("licText").textContent = licText(LIC);
 }
+// ---- your devices: the list, removing one, swapping when all are in use ----
+const fmtDay = (iso) => { try { return new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; } };
+// box = where to draw; blocked = this device has no place yet (licence screen)
+function renderDevices(box, blocked) {
+  box.innerHTML = ""; box.hidden = false;
+  box.appendChild(el("div", "m busy", "Loading your devices\u2026"));
+  return fetch("/api/devices").then(r => r.json()).then(d => drawDevices(box, d, blocked))
+    .catch(() => { box.innerHTML = ""; box.appendChild(el("div", "m bad", "Couldn't load your devices. Check the internet connection and try again.")); });
+}
+function drawDevices(box, d, blocked, note) {
+  box.innerHTML = "";
+  if (!d || !Array.isArray(d.devices)) {
+    box.appendChild(el("div", "m bad", d && d.error === "offline" ? "Your devices can't be shown while offline."
+      : "Couldn't load your devices. Please try again."));
+    return;
+  }
+  if (note) box.appendChild(el("div", "m " + note[0], note[1]));
+  const used = d.devices.length, lim = d.seat_limit;
+  box.appendChild(el("p", "devhead", "Your licence covers " + lim + " device" + (lim === 1 ? "" : "s") + ". " +
+    (used >= lim ? "All " + lim + " are in use." : used + " in use.")));
+  const canSwap = d.swap && d.swap.available;
+  const tb = el("table", "devs");
+  for (const v of d.devices) {
+    const tr = el("tr");
+    const c1 = el("td"); c1.appendChild(el("b", "", v.info.replace(/\s*\(web\)$/, "")));
+    if (v.this) c1.appendChild(el("span", "devthis", "this device"));
+    tr.appendChild(c1);
+    tr.appendChild(el("td", "small", "Last used " + fmtDay(v.last_seen)));
+    const c3 = el("td", "act");
+    const ok = v.free || canSwap;
+    const b = el("button", "btn", "Remove"); b.disabled = !ok;
+    b.title = ok ? (v.free ? "Not used for " + d.free_after_days + " days: removing it doesn't use your weekly swap" : "Uses this week's swap")
+                 : "You can swap again on " + fmtDay(d.swap.next_at);
+    b.onclick = () => removeDevice(box, v, blocked);
+    c3.appendChild(b); tr.appendChild(c3); tb.appendChild(tr);
+  }
+  if (!used) { const tr = el("tr"); tr.appendChild(el("td", "small", "No devices yet.")); tb.appendChild(tr); }
+  box.appendChild(tb);
+  box.appendChild(el("p", "small", canSwap
+    ? "You can swap one device every " + d.swap_days + " days. Removing a device you haven't used for " + d.free_after_days + " days doesn't count."
+    : "You've used this week's swap. You can swap again on " + fmtDay(d.swap.next_at) + ". A device you haven't used for " + d.free_after_days + " days can still be removed."));
+}
+function removeDevice(box, v, blocked) {
+  const name = v.info.replace(/\s*\(web\)$/, "");
+  if (!confirm(v.this ? "Remove THIS device? BAL Check & Compare will stop working here until you activate it again."
+                      : "Remove \"" + name + "\"? It will stop working on that device.")) return;
+  fetch("/api/devices/remove", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: v.id, isThis: !!v.this }) })
+    .then(r => r.json()).then(d => {
+      if (d.error === "swap_limit") { drawDevices(box, d, blocked, ["bad", "You've used this week's swap. You can swap again on " + fmtDay(d.next_at) + "."]); return; }
+      if (!d.ok) { drawDevices(box, d, blocked, ["bad", d.error === "offline" ? "Couldn't reach the licence server. Check the internet connection." : "That device couldn't be removed. Please try again."]); return; }
+      drawDevices(box, d, blocked, ["ok", "\u2713 " + name + " removed."]);
+      // there is room now (or this device was just signed out): check the licence again
+      if (blocked || v.this) recheckLicence();
+    }).catch(() => drawDevices(box, null, blocked));
+}
+function recheckLicence() {
+  return fetch("/api/licence?recheck=1").then(r => r.json()).then(d => {
+    LIC = d; updateLicLine();
+    if (d.ok) {
+      $("lic").hidden = true; $("licDevices").hidden = true;
+      if (licWaiter) { const w = licWaiter; licWaiter = null; w(); }
+    } else showLicence(d, false);
+  }).catch(() => {});
+}
+$("devShow").onclick = () => { const b = $("devBox"); if (b.hidden) renderDevices(b, false); else b.hidden = true; };
 $("licGo").onclick = activate;
 $("lkey").addEventListener("keydown", ev => { if (ev.key === "Enter") activate(); });
 $("licCancel").onclick = () => { $("lic").hidden = true; };

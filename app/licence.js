@@ -8,7 +8,7 @@
 // The token signature is checked with the server's PUBLIC key, so a copied or
 // edited token can't unlock it. Pure JS (own SHA-256 + BigInt RSA) so it also
 // works where the browser's crypto API isn't available (plain http on a LAN).
-import * as store from './store.js?v=bcc-web-0.1.11';
+import * as store from './store.js?v=bcc-web-0.1.12';
 
 export const PRODUCT = 'fvp_standards';
 const DEFAULT_BASE_URL = 'https://api.flameviewprogis.com.au';
@@ -147,6 +147,9 @@ export async function check() {
   if (!resp.ok) {
     if (resp.status >= 500) return offlineCheck();      // server trouble: don't lock anyone out
     await UNSET('token'); await UNSET('checked_at');
+    if (data.error === 'seat_limit_exceeded') {
+      return Status(false, 'All the devices on your licence are in use. Remove one below to use this device.', { seats: true });
+    }
     const d = data.detail || data.error || '';
     if (/not.entitled/i.test(d)) return Status(false, "This licence key doesn't include BAL Check & Compare. Check you've used the key from your BAL Check & Compare welcome email.");
     if (resp.status === 401) return Status(false, d || 'Invalid licence key.');
@@ -180,8 +183,40 @@ export async function describe(st) {
   const k = (await KV('api_key')) || '';
   let days = null;
   if (st.ok && st.exp) days = Math.max(0, Math.floor((Date.parse(st.exp) - Date.now()) / 86400000));
-  return { ok: !!st.ok, reason: st.reason, offline: !!st.offline, has_key: !!k, days_left: days,
+  return { ok: !!st.ok, reason: st.reason, offline: !!st.offline, has_key: !!k, days_left: days, seats: !!st.seats,
            key_hint: k.length > 10 ? k.slice(0, 4) + '…' + k.slice(-4) : '' };
+}
+
+// ── your devices ─────────────────────────────────────────────────────────────
+// The customer manages their own devices: the list, and removing one (when they
+// replace a computer, or to make room for this one). The rules (one swap a week;
+// a device not used for 14 days is free to remove) are the server's.
+async function deviceCall(path, extra) {
+  const key = await KV('api_key');
+  if (!key) return { error: 'no_key' };
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 12000) : null;
+  try {
+    const resp = await fetchNative((await baseUrl()).replace(/\/$/, '') + path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ api_key: key, product: PRODUCT, machine_id: await machineId(), ...extra }),
+      signal: ctl ? ctl.signal : undefined,
+    });
+    let data = {};
+    try { data = await resp.json(); } catch (e) { /* not JSON */ }
+    return resp.ok ? data : { ...data, error: data.error || 'failed' };
+  } catch (e) { return { error: 'offline' }; }
+  finally { if (timer) clearTimeout(timer); }
+}
+export const devices = () => deviceCall('/api/devices', {});
+export async function removeDevice(deviceId, isThis) {
+  const out = await deviceCall('/api/devices/remove', { device_id: deviceId });
+  if (out.ok) {
+    cache = null;                                      // seats changed: check again next time
+    // this device is signed out: forget the key too, or the next check would simply re-activate it
+    if (isThis) { await UNSET('token'); await UNSET('checked_at'); await UNSET('api_key'); }
+  }
+  return out;
 }
 
 // the real network fetch (api.js replaces window.fetch for /api/ calls)

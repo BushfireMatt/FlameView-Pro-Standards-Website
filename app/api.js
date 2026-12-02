@@ -3,15 +3,15 @@
 // server on Windows; here those requests are answered in the browser:
 // copies and indexes in IndexedDB, clauses found with PDF.js, page images drawn
 // onto canvases. Nothing is uploaded anywhere; only the licence check goes online.
-import * as pdfjs from './pdf.min.mjs?v=bcc-web-0.1.11';
-import { loadSource } from '../engine/pdfsource.js?v=bcc-web-0.1.11';
-import { Source, buildEdition, EDITIONS } from '../engine/build.js?v=bcc-web-0.1.11';
-import { search, diff, summarise } from '../engine/compare.js?v=bcc-web-0.1.11';
-import { detect, editionNote, missingAmendments, applyNsw, applyAmendmentNotes } from '../engine/notes.js?v=bcc-web-0.1.11';
-import * as store from './store.js?v=bcc-web-0.1.11';
-import * as licence from './licence.js?v=bcc-web-0.1.11';
+import * as pdfjs from './pdf.min.mjs?v=bcc-web-0.1.12';
+import { loadSource } from '../engine/pdfsource.js?v=bcc-web-0.1.12';
+import { Source, buildEdition, EDITIONS } from '../engine/build.js?v=bcc-web-0.1.12';
+import { search, diff, summarise } from '../engine/compare.js?v=bcc-web-0.1.12';
+import { detect, editionNote, missingAmendments, applyNsw, applyAmendmentNotes } from '../engine/notes.js?v=bcc-web-0.1.12';
+import * as store from './store.js?v=bcc-web-0.1.12';
+import * as licence from './licence.js?v=bcc-web-0.1.12';
 
-pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs?v=bcc-web-0.1.11', import.meta.url).href;
+pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs?v=bcc-web-0.1.12', import.meta.url).href;
 
 const ENGINE_VERSION = 7;                 // bump to rebuild every saved index
 const PRODUCT = { name: 'BAL Check & Compare', byo: true, version: '0.1 (web)' };
@@ -217,7 +217,7 @@ async function removeEdition(id) {
 }
 
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
-const FREE = new Set(['/api/product', '/api/licence']);
+const FREE = new Set(['/api/product', '/api/licence', '/api/devices', '/api/devices/remove']);
 
 async function handle(u, init) {
   const p = u.pathname, q = u.searchParams;
@@ -227,6 +227,8 @@ async function handle(u, init) {
     if (method === 'POST') return licence.describe(await licence.setKey(JSON.parse(init.body || '{}').key));
     return licence.describe(await licence.status(q.get('recheck') === '1'));
   }
+  if (p === '/api/devices') return licence.devices();
+  if (p === '/api/devices/remove') { const b = JSON.parse(init.body || '{}'); return licence.removeDevice(b.id, !!b.isThis); }
   if (!FREE.has(p)) {
     const st = await licence.status();
     if (!st.ok) throw new HttpError(403, JSON.stringify({ licence_required: true, reason: st.reason }));

@@ -8,7 +8,7 @@
 // The token signature is checked with the server's PUBLIC key, so a copied or
 // edited token can't unlock it. Pure JS (own SHA-256 + BigInt RSA) so it also
 // works where the browser's crypto API isn't available (plain http on a LAN).
-import * as store from './store.js?v=bcc-web-0.1.12';
+import * as store from './store.js?v=bcc-web-0.1.13';
 
 export const PRODUCT = 'fvp_standards';
 const DEFAULT_BASE_URL = 'https://api.flameviewprogis.com.au';
@@ -148,7 +148,7 @@ export async function check() {
     if (resp.status >= 500) return offlineCheck();      // server trouble: don't lock anyone out
     await UNSET('token'); await UNSET('checked_at');
     if (data.error === 'seat_limit_exceeded') {
-      return Status(false, 'All the devices on your licence are in use. Remove one below to use this device.', { seats: true });
+      return Status(false, 'Your licence is already in use on another device. Remove one below to use this device instead.', { seats: true });
     }
     const d = data.detail || data.error || '';
     if (/not.entitled/i.test(d)) return Status(false, "This licence key doesn't include BAL Check & Compare. Check you've used the key from your BAL Check & Compare welcome email.");

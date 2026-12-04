@@ -290,8 +290,8 @@
 </main>
 
 <script type="module">
-import './api.js?v=bcc-web-0.1.12';
-import './sponsors.js?v=bcc-web-0.1.12';
+import './api.js?v=bcc-web-0.1.13';
+import './sponsors.js?v=bcc-web-0.1.13';
 let DATA = null;
 const S = { ed: null, group: null, cid: null, cmp: null, view: "pages", results: null, query: "" };
 // NSW switch: on = AS 3959 as varied in NSW (2018: PBP 2019 s 7.5.2; 2009: PBP 2006 Addendum, Appendix 3); off = AS 3959 as written
@@ -771,7 +771,7 @@ function showLicence(d, canCancel) {
 // "all your devices are in use": the screen is about choosing a device to remove,
 // so the key box steps aside (a link brings it back for a different key)
 function licSeats(on) {
-  $("lic").querySelector("h2").textContent = on ? "All your devices are in use" : "Enter your licence key";
+  $("lic").querySelector("h2").textContent = on ? "Your licence is in use on another device" : "Enter your licence key";
   for (const e of [$("lic").querySelector("label[for=lkey]"), $("lkey"), $("licGo")]) e.hidden = on;
   let other = $("licOther");
   if (!other) {
@@ -830,7 +830,7 @@ function drawDevices(box, d, blocked, note) {
   if (note) box.appendChild(el("div", "m " + note[0], note[1]));
   const used = d.devices.length, lim = d.seat_limit;
   box.appendChild(el("p", "devhead", "Your licence covers " + lim + " device" + (lim === 1 ? "" : "s") + ". " +
-    (used >= lim ? "All " + lim + " are in use." : used + " in use.")));
+    (used >= lim ? (lim === 1 ? "It is in use." : "All " + lim + " are in use.") : used + " in use.")));
   const canSwap = d.swap && d.swap.available;
   const tb = el("table", "devs");
   for (const v of d.devices) {

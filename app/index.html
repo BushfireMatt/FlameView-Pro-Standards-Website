@@ -176,6 +176,16 @@
   .devbox .small { color: var(--muted); font-size: 13px; }
   .devbox .devthis { margin-left: 8px; font-size: 11.5px; padding: 1px 7px; border-radius: 10px; background: #e3edf7; color: #1F4E79; }
   .devbox button:disabled { opacity: .45; cursor: not-allowed; }
+  .whatsnew { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 900; width: min(380px, calc(100vw - 32px));
+    max-height: 70vh; overflow-y: auto; background: #fff; border: 1px solid #c5cfdb; border-left: 4px solid #1F4E79; border-radius: 8px;
+    padding: 14px 16px; box-shadow: 0 6px 24px rgba(20,32,48,.25); font-size: 14px; }
+  .whatsnew h3 { margin: 0 0 8px; color: #1F4E79; font-size: 16px; }
+  .whatsnew .wn-ver { font-weight: bold; margin-top: 8px; }
+  .whatsnew ul { margin: 4px 0 6px; padding-left: 20px; }
+  .whatsnew li { margin-bottom: 3px; }
+  .whatsnew button { margin-top: 8px; }
+  .verline { color: var(--muted); font-size: 13px; margin-top: 14px; }
+  .verline a { color: #1F4E79; cursor: pointer; text-decoration: underline; }
   .homehint { background: #eef4fb; border: 1px solid #c9dbee; border-radius: 6px; padding: 8px 12px; margin: 10px 0 0; font-size: 13.5px; }
   /* setup / Manage standards (sold version) */
   #manage { margin-left: auto; border: 1px solid rgba(255,255,255,.6); background: transparent; color: #fff;
@@ -274,6 +284,7 @@
     <p class="homehint" id="installHint" hidden>Keep it handy: <button id="installBtn2" class="btn">Install app</button>
        adds it to this computer, so it opens like a program from your Desktop or Start menu and works offline.</p>
     <p style="color:var(--muted);margin-top:14px">You can add another edition, or replace a copy with a newer one, at any time with the <b>Manage standards</b> button at the top right.</p>
+    <p class="verline">Version <span id="verText"></span> &middot; <a id="verNew" role="button" tabindex="0">What&rsquo;s new</a></p>
     <p class="nswtip"><b>Working in NSW?</b> Turn on the <b>NSW</b> switch at the top. It shows AS 3959 as varied in NSW by Planning for Bush Fire Protection: for the 2018 edition, PBP 2019 (section 7.5.2); for the 2009 edition, the 2010 Addendum to Appendix 3 of PBP 2006. It swaps in the clauses NSW uses in place of the ones it replaces.</p>
     <p class="disclaim"><b>Please note.</b> This program is an aid only. All care is taken, but it reads your PDF copies automatically and can be wrong or incomplete. Always check a requirement in the Standard itself, and in Planning for Bush Fire Protection where it applies, before relying on it. It does not replace expert advice. <a href="https://api.flameviewprogis.com.au/terms/bal-check" target="_blank" rel="noopener">Licence agreement and disclaimer</a></p>
     <div class="setup-actions"><button class="primary" id="setupDone">Close</button></div>
@@ -290,8 +301,8 @@
 </main>
 
 <script type="module">
-import './api.js?v=bcc-web-0.1.13';
-import './sponsors.js?v=bcc-web-0.1.13';
+import './api.js?v=bcc-web-0.1.14';
+import './sponsors.js?v=bcc-web-0.1.14';
 let DATA = null;
 const S = { ed: null, group: null, cid: null, cmp: null, view: "pages", results: null, query: "" };
 // NSW switch: on = AS 3959 as varied in NSW (2018: PBP 2019 s 7.5.2; 2009: PBP 2006 Addendum, Appendix 3); off = AS 3959 as written
@@ -875,6 +886,50 @@ function recheckLicence() {
     } else showLicence(d, false);
   }).catch(() => {});
 }
+// ---- what's new: a short note after an update ----
+// Newest first. Add an entry with every release (the first one must match sw.js's
+// VERSION: tools/stamp_version.py refuses to publish if it doesn't). Plain words,
+// only what a user would notice.
+const RELEASES = [
+  ["0.1.14", "December 2026", ["A short “What’s new” note now appears after each update. You can read it again at any time from Manage standards."]],
+  ["0.1.13", "December 2026", ["A licence now covers one device, in line with a single-user copy of the Standard.", "To move to a different device, open Your devices in Manage standards. You can do this once a week."]],
+  ["0.1.12", "December 2026", ["Your devices: see which devices are using your licence, and remove one, in Manage standards."]],
+  ["0.1.10", "December 2026", ["An Install button, so the program opens from your desktop or Home Screen like an app."]],
+  ["0.1.8", "December 2026", ["A part copy and a complete copy of the same edition are now combined, using the newer wording where they overlap."]],
+];
+const APP_VERSION = RELEASES[0][0];
+const verNum = (v) => String(v).split(".").map(n => parseInt(n, 10) || 0);
+const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+const seenGet = () => { try { return localStorage.getItem("bcc_seen_version"); } catch (e) { return null; } };
+const seenSet = () => { try { localStorage.setItem("bcc_seen_version", APP_VERSION); } catch (e) { /* private window */ } };
+// since = show the releases newer than this version; null = the latest few
+function showWhatsNew(since) {
+  let list = since ? RELEASES.filter(r => verNewer(r[0], since)) : RELEASES;
+  list = (list.length ? list : RELEASES.slice(0, 1)).slice(0, 4);
+  const old = $("whatsNew"); if (old) old.remove();
+  const box = el("div", "whatsnew"); box.id = "whatsNew"; box.setAttribute("role", "status");
+  box.appendChild(el("h3", "", since ? "What’s new" : "Recent changes"));
+  for (const [v, when, items] of list) {
+    box.appendChild(el("div", "wn-ver", "Version " + v + " · " + when));
+    const ul = el("ul"); for (const t of items) ul.appendChild(el("li", "", t)); box.appendChild(ul);
+  }
+  const b = el("button", "primary", "Got it");
+  b.onclick = () => { seenSet(); box.remove(); };
+  box.appendChild(b); document.body.appendChild(box);
+}
+(function whatsNewOnLoad() {
+  const seen = seenGet();
+  if (!seen) {
+    // nothing recorded: either a new device (nothing to announce), or one that was already
+    // set up before these notes existed (it is running from saved files): show the latest
+    const existing = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+    if (existing && RELEASES[1]) showWhatsNew(RELEASES[1][0]); else seenSet();
+    return;
+  }
+  if (verNewer(APP_VERSION, seen)) showWhatsNew(seen);
+})();
+$("verText").textContent = APP_VERSION;
+$("verNew").onclick = () => showWhatsNew(null);
 $("devShow").onclick = () => { const b = $("devBox"); if (b.hidden) renderDevices(b, false); else b.hidden = true; };
 $("licGo").onclick = activate;
 $("lkey").addEventListener("keydown", ev => { if (ev.key === "Enter") activate(); });
